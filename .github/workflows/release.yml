@@ -61,7 +61,7 @@ jobs:
 
       - name: Perform Maven clean, test, and packaging
         run: mvn clean test package
-        working-directory: ./calculator-app
+        working-directory: ./ctracker-app
 
       - name: Generate Folders
         run: |
@@ -70,7 +70,7 @@ jobs:
             mkdir -p $currentDir/target/site/coverxygen
             mkdir -p $currentDir/target/site/doxygen
             mkdir -p $currentDir/target/site/coveragereport
-        working-directory: ./calculator-app
+        working-directory: ./ctracker-app
                 
       - name: Check Test Coverage
         run: |
@@ -89,7 +89,7 @@ jobs:
           echo "Coverage Percentage: $coverage_percentage"
           echo "Covered: $covered"
           echo "Missed: $missed"
-        working-directory: ./calculator-app
+        working-directory: ./ctracker-app
 
       - name: Install ReportGenerator
         run: dotnet tool install -g dotnet-reportgenerator-globaltool
@@ -102,32 +102,32 @@ jobs:
         run: | 
           reportgenerator "-reports:target/site/jacoco/jacoco.xml" "-sourcedirs:src/main/java" "-targetdir:target/site/coveragereport" -reporttypes:Html
           reportgenerator "-reports:target/site/jacoco/jacoco.xml" "-sourcedirs:src/main/java" "-targetdir:target/site/coveragereport" -reporttypes:Badges
-        working-directory: ./calculator-app
+        working-directory: ./ctracker-app
 
       - name: Run Coverxygen
         run: |
             currentDir=$(pwd)
-            mkdir -p $currentDir/calculator-app/target/site/coverxygen
-            python -m coverxygen --xml-dir $currentDir/calculator-app/target/site/doxygen/xml --src-dir $currentDir --format lcov --output $currentDir/calculator-app/target/site/coverxygen/lcov.info --prefix $currentDir/calculator-app/
+            mkdir -p $currentDir/ctracker-app/target/site/coverxygen
+            python -m coverxygen --xml-dir $currentDir/ctracker-app/target/site/doxygen/xml --src-dir $currentDir --format lcov --output $currentDir/ctracker-app/target/site/coverxygen/lcov.info --prefix $currentDir/ctracker-app/
         
       - name: Run genhtml
-        run: genhtml ./calculator-app/target/site/coverxygen/lcov.info --legend --title "Documentation Coverage Report" -o calculator-app/target/site/coverxygen
+        run: genhtml ./ctracker-app/target/site/coverxygen/lcov.info --legend --title "Documentation Coverage Report" -o ctracker-app/target/site/coverxygen
 
       - name: Copy Folders
         run: |
-            cp "calculator-app/target/site/coveragereport/badge_combined.svg" "assets/badge_combined.svg"
-            cp "calculator-app/target/site/coveragereport/badge_combined.svg" "assets/badge_combined.svg"
-            cp "calculator-app/target/site/coveragereport/badge_branchcoverage.svg" "assets/badge_branchcoverage.svg"
-            cp "calculator-app/target/site/coveragereport/badge_linecoverage.svg" "assets/badge_linecoverage.svg"
-            cp "calculator-app/target/site/coveragereport/badge_methodcoverage.svg" "assets/badge_methodcoverage.svg"    
-            cp "assets/rteu_logo.jpg" "calculator-app/src/site/resources/images/rteu_logo.jpg"
-            cp README.md "calculator-app/src/site/markdown/readme.md"
-            cp -r ./assets/ ./calculator-app/src/site/resources
+            cp "ctracker-app/target/site/coveragereport/badge_combined.svg" "assets/badge_combined.svg"
+            cp "ctracker-app/target/site/coveragereport/badge_combined.svg" "assets/badge_combined.svg"
+            cp "ctracker-app/target/site/coveragereport/badge_branchcoverage.svg" "assets/badge_branchcoverage.svg"
+            cp "ctracker-app/target/site/coveragereport/badge_linecoverage.svg" "assets/badge_linecoverage.svg"
+            cp "ctracker-app/target/site/coveragereport/badge_methodcoverage.svg" "assets/badge_methodcoverage.svg"    
+            cp "assets/rteu_logo.jpg" "ctracker-app/src/site/resources/images/rteu_logo.jpg"
+            cp README.md "ctracker-app/src/site/markdown/readme.md"
+            cp -r ./assets/ ./ctracker-app/src/site/resources
         shell: bash
 
       - name: Perform Maven site generation
         run: mvn site
-        working-directory: ./calculator-app
+        working-directory: ./ctracker-app
 
       #- name: Archive Coverage Report
       #  uses: actions/upload-artifact@v2
@@ -136,48 +136,54 @@ jobs:
       #    path: coveragereport
           
       - name: Get Commit Summary
+        if: startsWith(github.ref, 'refs/tags/')
         id: commit_summary
-        run: echo "::set-output name=summary::$(git log --format=%B -n 10 ${{ github.sha }})"
+        run: echo "summary=$(git log --format=%B -n 10 ${{ github.sha }})" >> $GITHUB_OUTPUT
 
       - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
         id: create_common_release
         uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref }}
           release_name: Release ${{ github.ref }}
           body: |
             Changes in this release:
             ${{ steps.commit_summary.outputs.summary }}
-            
-            Asst. Prof. Dr. Ugur CORUH
           draft: false
           prerelease: false
                 
       - name: Compress Test Coverage Report
-        run: tar -czvf test-coverage-report.tar.gz -C calculator-app/target/site/coveragereport .
+        if: startsWith(github.ref, 'refs/tags/')
+        run: tar -czvf test-coverage-report.tar.gz -C ctracker-app/target/site/coveragereport .
         
       - name: Compress Doc Coverage Report
-        run: tar -czvf doc-coverage-report.tar.gz -C calculator-app/target/site/coverxygen .
+        if: startsWith(github.ref, 'refs/tags/')
+        run: tar -czvf doc-coverage-report.tar.gz -C ctracker-app/target/site/coverxygen .
 
       - name: Compress Doxygen Documentation
-        run: tar -czvf app-documents.tar.gz -C calculator-app/target/site/doxygen .
+        if: startsWith(github.ref, 'refs/tags/')
+        run: tar -czvf app-documents.tar.gz -C ctracker-app/target/site/doxygen .
                 
       - name: Compress Web Site
-        run: tar -czvf app-website.tar.gz -C calculator-app/target/site .
+        if: startsWith(github.ref, 'refs/tags/')
+        run: tar -czvf app-website.tar.gz -C ctracker-app/target/site .
         
       - name: Upload release asset
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
-          asset_path: ./calculator-app/target/calculator-app-1.0-SNAPSHOT.jar
-          asset_name: calculator.jar
+          asset_path: ./ctracker-app/target/ctracker-app-1.0-SNAPSHOT.jar
+          asset_name: ctracker.jar
           asset_content_type: application/jar
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Test Coverage Report
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -185,9 +191,10 @@ jobs:
           asset_name: test-coverage-report.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Doc Coverage Report
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -195,9 +202,10 @@ jobs:
           asset_name: doc-coverage-report.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Doxygen Documentation
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -205,9 +213,10 @@ jobs:
           asset_name: app-documents.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Web Site
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -215,10 +224,11 @@ jobs:
           asset_name: app-website.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Deploy Web Site
+        if: startsWith(github.ref, 'refs/tags/')
         uses: peaceiris/actions-gh-pages@v3
         with:
-          github_token: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
-          publish_dir: ./calculator-app/target/site
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./ctracker-app/target/site
