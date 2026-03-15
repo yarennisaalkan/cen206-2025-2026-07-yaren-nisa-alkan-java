@@ -2,7 +2,7 @@
 
 @file CtrackerTest.java
 @brief This file contains the test cases for the Ctracker class.
-@details This file includes test methods to validate the functionality of the Ctracker class. It uses JUnit for unit testing.
+@details This file includes test methods to validate the functionality of the Ctracker class. It uses JUnit 5 for unit testing.
 */
 package com.yaren.ctracker;
 
@@ -14,20 +14,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import com.yaren.ctracker.Ctracker;
-
 /**
-
-@class CtrackerTest
-@brief This class represents the test class for the Ctracker class.
-@details The CtrackerTest class provides test methods to verify the behavior of the Ctracker class. It includes test methods for addition, subtraction, multiplication, and division operations.
-@author ugur.coruh
-*/
+ * @class CtrackerTest
+ * @brief This class represents the test class for the Ctracker class.
+ * @details The CtrackerTest class provides test methods to verify the behavior
+ *          of the Ctracker class and its utility methods.
+ * @author yarennisaalkan
+ */
 public class CtrackerTest {
 
   /**
    * @brief This method is executed once before all test methods.
-   * @throws Exception
+   * @throws Exception if setup fails.
    */
   @BeforeAll
   public static void setUpBeforeClass() throws Exception {
@@ -35,7 +33,7 @@ public class CtrackerTest {
 
   /**
    * @brief This method is executed once after all test methods.
-   * @throws Exception
+   * @throws Exception if teardown fails.
    */
   @AfterAll
   public static void tearDownAfterClass() throws Exception {
@@ -43,7 +41,7 @@ public class CtrackerTest {
 
   /**
    * @brief This method is executed before each test method.
-   * @throws Exception
+   * @throws Exception if setup fails.
    */
   @BeforeEach
   public void setUp() throws Exception {
@@ -51,12 +49,20 @@ public class CtrackerTest {
 
   /**
    * @brief This method is executed after each test method.
-   * @throws Exception
+   * @throws Exception if teardown fails.
    */
   @AfterEach
   public void tearDown() throws Exception {
   }
 
- 
-
+  /**
+   * @brief Tests the getAppName method.
+   * @details Verifies that the getAppName method returns the correct
+   *          application name string.
+   */
+  @Test
+  public void testGetAppName() {
+    Ctracker tracker = new Ctracker();
+    assertEquals("Personal Career Tracker", tracker.getAppName());
+  }
 }

@@ -12,18 +12,21 @@
 package com.yaren.ctracker;
 
 
-
 /**
- *
  * @class CtrackerApp
- * @brief This class represents the main application class for the Ctracker
- *        App.
+ * @brief This class represents the main application class for the Ctracker App.
  * @details The CtrackerApp class provides the entry point for the Ctracker
- *          App. It initializes the necessary components, performs calculations,
- *          and handles exceptions.
- * @author ugur.coruh
+ *          App. It initializes the necessary components and handles the
+ *          application lifecycle.
+ * @author yarennisaalkan
  */
 public class CtrackerApp {
-  
 
+  /**
+   * @brief The main method serves as the entry point for the application.
+   * @param args Command-line arguments passed to the application.
+   */
+  public static void main(String[] args) {
+    System.out.println("Personal Career Tracker - CEN206 Term Project");
+  }
 }
