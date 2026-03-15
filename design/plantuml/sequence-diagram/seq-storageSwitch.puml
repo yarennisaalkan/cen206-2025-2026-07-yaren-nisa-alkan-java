@@ -1,0 +1,104 @@
+@startuml seq_storageSwitch
+
+title Storage Backend Switching Flow\nPersonal Career Tracker — Settings Menu
+
+skinparam sequenceArrowThickness 2
+skinparam sequenceParticipantBorderColor #3F51B5
+skinparam sequenceLifeLineBorderColor #999
+skinparam noteBorderColor #FF9800
+
+actor "User" as User
+participant "ConsoleUI" as UI
+participant "PersonalCareerTracker" as App
+participant "SettingsMenu" as Settings
+participant "StorageConfig" as Config
+participant "RepositoryFactory" as Factory
+participant "IRepository<T>" as OldRepo
+participant "IRepository<T>" as NewRepo
+
+== Main Menu -> Settings ==
+
+User -> UI : "6" (Settings)
+activate UI
+
+UI -> App : handleSettingsMenu()
+activate App
+
+App -> Settings : displayMenu()
+activate Settings
+
+Settings -> Config : getActiveBackend()
+activate Config
+Config --> Settings : StorageType.BINARY
+deactivate Config
+
+Settings --> User : Current storage: BINARY\n\n1. Binary File I/O\n2. SQLite Database\n3. MySQL Database\n4. Go Back
+
+User -> Settings : "2" (SQLite selected)
+
+== Backend Switch & Migration ==
+
+Settings -> UI : confirmAction(\n  "Storage will be changed to SQLite.\n  Migrate existing data?")
+UI --> User : "Do you confirm migration? (Y/N)"
+User -> UI : "Y"
+UI --> Settings : true
+
+alt User confirms migration (Y)
+
+    Settings -> Factory : getInstance()
+    activate Factory
+    Factory -> OldRepo : findAll()
+    activate OldRepo
+    OldRepo --> Factory : List<T> (existing data)
+    deactivate OldRepo
+
+    Settings -> Config : setActiveBackend(StorageType.SQLITE)
+    activate Config
+    Config -> Config : saveToFile()
+    note right of Config
+      Writes to config.properties:
+      storage.backend=SQLITE
+    end note
+    Config --> Settings : void
+    deactivate Config
+
+    Settings -> Factory : createRepository(entityClass)
+    Factory -> NewRepo : new SqliteRepository<T>()
+    activate NewRepo
+    NewRepo -> NewRepo : openConnection()
+    NewRepo -> NewRepo : createTableIfNotExists()
+    deactivate NewRepo
+
+    loop For each entity
+        Factory -> NewRepo : save(entity)
+        activate NewRepo
+        NewRepo --> Factory : void
+        deactivate NewRepo
+    end
+    Factory --> Settings : Migration complete
+    deactivate Factory
+
+    Settings -> UI : displaySuccess(\n  "Storage changed to SQLite!\n  All data migrated successfully.")
+    UI --> User : "Storage changed to SQLite!\nData migrated successfully."
+
+else User skips migration (N)
+
+    Settings -> Config : setActiveBackend(StorageType.SQLITE)
+    activate Config
+    Config -> Config : saveToFile()
+    Config --> Settings : void
+    deactivate Config
+
+    Settings -> UI : displaySuccess(\n  "Storage changed to SQLite!\n  Started with empty/existing database.")
+    UI --> User : "Storage changed to SQLite!\nStarted with empty/existing database."
+
+end
+
+App -> UI : displayMainMenu()
+UI --> User : Main Menu
+
+deactivate Settings
+deactivate App
+deactivate UI
+
+@enduml

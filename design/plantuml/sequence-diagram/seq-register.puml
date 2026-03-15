@@ -1,0 +1,73 @@
+@startuml seq_register
+
+title User Registration Flow\nPersonal Career Tracker
+
+skinparam sequenceArrowThickness 2
+skinparam sequenceParticipantBorderColor #3F51B5
+skinparam sequenceLifeLineBorderColor #999
+skinparam noteBorderColor #FF9800
+
+actor "User" as User
+participant "ConsoleUI" as UI
+participant "PersonalCareerTracker" as App
+participant "AuthenticationService" as Auth
+participant "IRepository<User>" as Repo
+
+== Registration Menu ==
+
+User -> UI : "2" (Register)
+activate UI
+
+UI -> App : handleAuthMenu()
+activate App
+
+App -> UI : getStringInput("Username:")
+UI --> User : "Username:"
+User -> UI : "new_user"
+UI --> App : "new_user"
+
+App -> UI : getStringInput("Password:")
+UI --> User : "Password:"
+User -> UI : "pass123"
+UI --> App : "pass123"
+
+App -> UI : getStringInput("Email:")
+UI --> User : "Email:"
+User -> UI : "user@email.com"
+UI --> App : "user@email.com"
+
+App -> UI : getStringInput("Full Name:")
+UI --> User : "Full Name:"
+User -> UI : "John Doe"
+UI --> App : "John Doe"
+
+== Registration Process ==
+
+App -> Auth : register(newUser)
+activate Auth
+
+Auth -> Repo : findAll()
+activate Repo
+Repo --> Auth : existingUsers (List<User>)
+deactivate Repo
+
+alt Username Already Exists
+    Auth --> App : false
+    App -> UI : displayError("Username already taken!")
+    UI --> User : "Username already taken!"
+else Username is Available
+    Auth -> Auth : hashPassword("pass123")
+    Auth -> Repo : save(newUser)
+    activate Repo
+    Repo --> Auth : void
+    deactivate Repo
+    Auth --> App : true
+    App -> UI : displaySuccess("Registration successful!")
+    UI --> User : "Registration successful!\nYou can now login."
+end
+
+deactivate Auth
+deactivate App
+deactivate UI
+
+@enduml

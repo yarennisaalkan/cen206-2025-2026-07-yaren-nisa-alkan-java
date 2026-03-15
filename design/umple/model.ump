@@ -1,0 +1,91 @@
+// UMPLE Domain Model - Personal Career Tracker
+// Generate Java code or UML diagrams at https://cruise.umple.org/umpleonline/
+
+namespace application.models;
+
+// --- Enums ---
+enum SkillLevel { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT }
+enum MilestoneType { PROMOTION, CERTIFICATION, PROJECT_COMPLETED, AWARD, OTHER }
+enum UserRole { REGISTERED, GUEST }
+enum ApplicationStatus { PENDING, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED }
+
+// --- Base Class ---
+class BaseEntity {
+  abstract;
+  Integer id;
+  Date createdAt;
+}
+
+// --- Entity Classes inheriting from BaseEntity ---
+class User {
+  isA BaseEntity;
+  String username;
+  String password;
+  String email;
+  String fullName;
+  UserRole role;
+  
+  1 -- * JobApplication owns;
+  1 -- * Skill tracks;
+  1 -- * InterviewNote writes;
+  1 -- * CareerMilestone logs;
+}
+
+class JobApplication {
+  isA BaseEntity;
+  Integer userId;
+  String company;
+  String position;
+  Date applicationDate;
+  Double salary;
+  String location;
+  String contactPerson;
+  
+  // State Machine for ApplicationStatus
+  applicationStatus {
+    PENDING {
+      inviteForInterview -> INTERVIEW_SCHEDULED;
+      receiveRejection -> REJECTED;
+    }
+    INTERVIEW_SCHEDULED {
+      receiveOffer -> ACCEPTED;
+      receiveRejection -> REJECTED;
+    }
+    ACCEPTED {
+      // Final state
+    }
+    REJECTED {
+      // Final state
+    }
+  }
+}
+
+class Skill {
+  isA BaseEntity;
+  Integer userId;
+  String name;
+  SkillLevel level;
+  SkillLevel targetLevel;
+  Integer progressPercentage;
+  String notes;
+}
+
+class InterviewNote {
+  isA BaseEntity;
+  Integer userId;
+  String companyName;
+  Date interviewDate;
+  String generalNotes;
+  Integer rating;
+  
+  * -- 1 JobApplication has;
+}
+
+class CareerMilestone {
+  isA BaseEntity;
+  Integer userId;
+  String title;
+  String description;
+  Date milestoneDate;
+  MilestoneType type;
+}

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Project xmlns="http://schemas.microsoft.com/project">
+  <Name>CEN206 OOP - Personal Career Tracker</Name>
+  <Title>CEN206 Project Gantt Plan</Title>
+  <StartDate>2026-03-09T08:00:00</StartDate>
+  <FinishDate>2026-05-29T17:00:00</FinishDate>
+  <Resources>
+    <Resource><UID>1</UID><Name>Yaren Nisa Alkan</Name><Type>1</Type></Resource>
+    <Resource><UID>2</UID><Name>Ahmet Eren Yuksel</Name><Type>1</Type></Resource>
+    <Resource><UID>3</UID><Name>Sudenaz Orhan</Name><Type>1</Type></Resource>
+    <Resource><UID>4</UID><Name>Dilruba Tan</Name><Type>1</Type></Resource>
+    <Resource><UID>5</UID><Name>All Team</Name><Type>1</Type></Resource>
+  </Resources>
+  <Tasks>
+    <!-- SPRINT 1 SETUP -->
+    <Task><UID>1</UID><ID>1</ID><Name>Project Planning + Approval + Repo Setup</Name><Start>2026-03-09T08:00:00</Start><Finish>2026-03-09T17:00:00</Finish><Duration>PT8H0M0S</Duration></Task>
+    <Task><UID>2</UID><ID>2</ID><Name>Environment Setup JDK17+Eclipse+Docker+WSL</Name><Start>2026-03-09T08:00:00</Start><Finish>2026-03-09T17:00:00</Finish><Duration>PT8H0M0S</Duration></Task>
+    <Task><UID>3</UID><ID>3</ID><Name>LICENSE + Kanban Board + Branch Protection</Name><Start>2026-03-09T08:00:00</Start><Finish>2026-03-09T17:00:00</Finish><Duration>PT8H0M0S</Duration></Task>
+    
+    <!-- DESIGN FIRST PHASE -->
+    <Task><UID>4</UID><ID>4</ID><Name>PlantUML Class Diagram</Name><Start>2026-03-10T08:00:00</Start><Finish>2026-03-10T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>1</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>5</UID><ID>5</ID><Name>PlantUML Sequence Diagrams min 3</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>4</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>6</UID><ID>6</ID><Name>PlantUML Use-Case Diagram</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>4</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>7</UID><ID>7</ID><Name>PlantUML Activity Diagrams</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-12T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>5</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>8</UID><ID>8</ID><Name>PlantUML State Diagram ApplicationStatus</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-12T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>5</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>9</UID><ID>9</ID><Name>PlantUML ER Diagram</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-12T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>5</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>10</UID><ID>10</ID><Name>PlantUML Gantt Diagram</Name><Start>2026-03-13T08:00:00</Start><Finish>2026-03-13T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>7</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>11</UID><ID>11</ID><Name>C4 Model Context + Container + Component</Name><Start>2026-03-10T08:00:00</Start><Finish>2026-03-10T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>1</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>12</UID><ID>12</ID><Name>UMPLE Domain Model</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>11</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>13</UID><ID>13</ID><Name>Figma Console Wireframes all screens</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>4</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>14</UID><ID>14</ID><Name>draw.io Deployment Diagram</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>11</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>15</UID><ID>15</ID><Name>ProjectLibre Gantt xml</Name><Start>2026-03-16T08:00:00</Start><Finish>2026-03-16T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>10</PredecessorUID></PredecessorLink></Task>
+    
+    <!-- YAREN -->
+    <Task><UID>16</UID><ID>16</ID><Name>Yaren: BaseEntity + ApplicationStatus enum</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>4</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>17</UID><ID>17</ID><Name>Yaren: User Model + Auth Login+Register+Guest</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-16T17:00:00</Finish><Duration>PT24H0M0S</Duration><PredecessorLink><PredecessorUID>16</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>18</UID><ID>18</ID><Name>Yaren: JUnit5 Tests Auth</Name><Start>2026-03-17T08:00:00</Start><Finish>2026-03-18T17:00:00</Finish><Duration>PT16H0M0S</Duration><PredecessorLink><PredecessorUID>17</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>19</UID><ID>19</ID><Name>Yaren: Doxygen PDF lib+test</Name><Start>2026-03-19T08:00:00</Start><Finish>2026-03-19T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>18</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>20</UID><ID>20</ID><Name>Yaren: JaCoCo HTML Report</Name><Start>2026-03-20T08:00:00</Start><Finish>2026-03-20T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>19</PredecessorUID></PredecessorLink></Task>
+    
+    <!-- AHMET -->
+    <Task><UID>21</UID><ID>21</ID><Name>Ahmet: IRepository Interface</Name><Start>2026-03-11T08:00:00</Start><Finish>2026-03-11T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>4</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>22</UID><ID>22</ID><Name>Ahmet: BinaryRepository</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-12T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>21</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>23</UID><ID>23</ID><Name>Ahmet: SqliteRepository</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-12T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>21</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>24</UID><ID>24</ID><Name>Ahmet: MySqlRepository</Name><Start>2026-03-13T08:00:00</Start><Finish>2026-03-13T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>22</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>25</UID><ID>25</ID><Name>Ahmet: RepositoryFactory + StorageConfig</Name><Start>2026-03-16T08:00:00</Start><Finish>2026-03-16T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>24</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>26</UID><ID>26</ID><Name>Ahmet: docker-compose.yml</Name><Start>2026-03-16T08:00:00</Start><Finish>2026-03-16T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>24</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>27</UID><ID>27</ID><Name>Ahmet: JUnit5 Tests Binary+Sqlite+MySQL</Name><Start>2026-03-17T08:00:00</Start><Finish>2026-03-18T17:00:00</Finish><Duration>PT16H0M0S</Duration><PredecessorLink><PredecessorUID>25</PredecessorUID></PredecessorLink></Task>
+    
+    <!-- SUDENAZ -->
+    <Task><UID>28</UID><ID>28</ID><Name>Sudenaz: JobApplication CRUD + Console Menu</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-13T17:00:00</Finish><Duration>PT16H0M0S</Duration><PredecessorLink><PredecessorUID>21</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>29</UID><ID>29</ID><Name>Sudenaz: Skill CRUD + Console Menu</Name><Start>2026-03-16T08:00:00</Start><Finish>2026-03-16T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>28</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>30</UID><ID>30</ID><Name>Sudenaz: Console Keyboard Navigation</Name><Start>2026-03-17T08:00:00</Start><Finish>2026-03-17T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>29</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>31</UID><ID>31</ID><Name>Sudenaz: JUnit5 Tests JobApp+Skill</Name><Start>2026-03-17T08:00:00</Start><Finish>2026-03-17T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>29</PredecessorUID></PredecessorLink></Task>
+    
+    <!-- DILRUBA -->
+    <Task><UID>32</UID><ID>32</ID><Name>Dilruba: InterviewNote CRUD + Console Menu</Name><Start>2026-03-12T08:00:00</Start><Finish>2026-03-13T17:00:00</Finish><Duration>PT16H0M0S</Duration><PredecessorLink><PredecessorUID>21</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>33</UID><ID>33</ID><Name>Dilruba: Milestone CRUD + Console Menu</Name><Start>2026-03-16T08:00:00</Start><Finish>2026-03-16T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>32</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>34</UID><ID>34</ID><Name>Dilruba: Settings Menu Runtime Backend Switch</Name><Start>2026-03-17T08:00:00</Start><Finish>2026-03-17T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>33</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>35</UID><ID>35</ID><Name>Dilruba: JUnit5 Tests InterviewNote+Milestone</Name><Start>2026-03-17T08:00:00</Start><Finish>2026-03-17T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>33</PredecessorUID></PredecessorLink></Task>
+    
+    <!-- MIDTERM WRAP UP -->
+    <Task><UID>36</UID><ID>36</ID><Name>All: mvn verify Windows + WSL 0 errors</Name><Start>2026-03-19T08:00:00</Start><Finish>2026-03-20T17:00:00</Finish><Duration>PT16H0M0S</Duration>
+      <PredecessorLink><PredecessorUID>20</PredecessorUID></PredecessorLink>
+      <PredecessorLink><PredecessorUID>27</PredecessorUID></PredecessorLink>
+      <PredecessorLink><PredecessorUID>31</PredecessorUID></PredecessorLink>
+      <PredecessorLink><PredecessorUID>35</PredecessorUID></PredecessorLink>
+    </Task>
+    <Task><UID>37</UID><ID>37</ID><Name>All: mvn checkstyle + spotbugs 0 violations</Name><Start>2026-03-23T08:00:00</Start><Finish>2026-03-23T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>36</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>38</UID><ID>38</ID><Name>All: Project Report + CHANGELOG v1.0.0</Name><Start>2026-03-19T08:00:00</Start><Finish>2026-03-19T17:00:00</Finish><Duration>PT8H0M0S</Duration>
+      <PredecessorLink><PredecessorUID>20</PredecessorUID></PredecessorLink>
+      <PredecessorLink><PredecessorUID>27</PredecessorUID></PredecessorLink>
+    </Task>
+    <Task><UID>39</UID><ID>39</ID><Name>All: GitHub Release midterm-v1.0.0 18 artifacts</Name><Start>2026-03-24T08:00:00</Start><Finish>2026-03-24T17:00:00</Finish><Duration>PT8H0M0S</Duration>
+      <PredecessorLink><PredecessorUID>36</PredecessorUID></PredecessorLink>
+      <PredecessorLink><PredecessorUID>38</PredecessorUID></PredecessorLink>
+    </Task>
+    <Task><UID>40</UID><ID>40</ID><Name>All: Teams ZIP + Videos max 4 min each</Name><Start>2026-03-25T08:00:00</Start><Finish>2026-03-25T17:00:00</Finish><Duration>PT8H0M0S</Duration><PredecessorLink><PredecessorUID>39</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>41</UID><ID>41</ID><Name>MIDTERM DEADLINE 27 March 2026</Name><Start>2026-03-27T08:00:00</Start><Finish>2026-03-27T17:00:00</Finish><Milestone>1</Milestone></Task>
+    
+    <!-- SPRINT 2 -->
+    <Task><UID>42</UID><ID>42</ID><Name>All: Figma Swing GUI Wireframes all screens</Name><Start>2026-04-06T08:00:00</Start><Finish>2026-04-10T17:00:00</Finish><Duration>PT40H0M0S</Duration></Task>
+    <Task><UID>43</UID><ID>43</ID><Name>Yaren: MainFrame + MVC Architecture</Name><Start>2026-04-13T08:00:00</Start><Finish>2026-04-24T17:00:00</Finish><Duration>PT80H0M0S</Duration><PredecessorLink><PredecessorUID>42</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>44</UID><ID>44</ID><Name>Sudenaz: JobApplication + Skill Swing Screens</Name><Start>2026-04-13T08:00:00</Start><Finish>2026-04-24T17:00:00</Finish><Duration>PT80H0M0S</Duration><PredecessorLink><PredecessorUID>42</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>45</UID><ID>45</ID><Name>Dilruba: InterviewNote + Milestone Swing Screens</Name><Start>2026-04-13T08:00:00</Start><Finish>2026-04-24T17:00:00</Finish><Duration>PT80H0M0S</Duration><PredecessorLink><PredecessorUID>42</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>46</UID><ID>46</ID><Name>Ahmet: Settings + Storage Swing Screens</Name><Start>2026-04-13T08:00:00</Start><Finish>2026-04-24T17:00:00</Finish><Duration>PT80H0M0S</Duration><PredecessorLink><PredecessorUID>42</PredecessorUID></PredecessorLink></Task>
+    
+    <Task><UID>47</UID><ID>47</ID><Name>All: Design Patterns Factory+Facade+Observer</Name><Start>2026-04-27T08:00:00</Start><Finish>2026-05-01T17:00:00</Finish><Duration>PT40H0M0S</Duration><PredecessorLink><PredecessorUID>43</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>48</UID><ID>48</ID><Name>All: Code Smell Detection + Refactoring min 3</Name><Start>2026-05-04T08:00:00</Start><Finish>2026-05-07T17:00:00</Finish><Duration>PT32H0M0S</Duration><PredecessorLink><PredecessorUID>47</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>49</UID><ID>49</ID><Name>All: GitHub Actions CI/CD Pipeline</Name><Start>2026-05-04T08:00:00</Start><Finish>2026-05-07T17:00:00</Finish><Duration>PT32H0M0S</Duration><PredecessorLink><PredecessorUID>47</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>50</UID><ID>50</ID><Name>All: JUnit5 Update min 80 pct + Doxygen</Name><Start>2026-05-08T08:00:00</Start><Finish>2026-05-13T17:00:00</Finish><Duration>PT32H0M0S</Duration><PredecessorLink><PredecessorUID>48</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>51</UID><ID>51</ID><Name>Ahmet: Update PlantUML+C4+UMPLE+draw.io</Name><Start>2026-05-08T08:00:00</Start><Finish>2026-05-13T17:00:00</Finish><Duration>PT32H0M0S</Duration><PredecessorLink><PredecessorUID>48</PredecessorUID></PredecessorLink></Task>
+    
+    <Task><UID>52</UID><ID>52</ID><Name>All: Social Impact + Ethics + AI Declaration</Name><Start>2026-05-14T08:00:00</Start><Finish>2026-05-18T17:00:00</Finish><Duration>PT24H0M0S</Duration><PredecessorLink><PredecessorUID>50</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>53</UID><ID>53</ID><Name>All: Final Report + Presentation max 10 slides</Name><Start>2026-05-14T08:00:00</Start><Finish>2026-05-19T17:00:00</Finish><Duration>PT32H0M0S</Duration><PredecessorLink><PredecessorUID>50</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>54</UID><ID>54</ID><Name>All: GitHub Release final-v2.0.0 + Teams ZIP</Name><Start>2026-05-20T08:00:00</Start><Finish>2026-05-21T17:00:00</Finish><Duration>PT16H0M0S</Duration><PredecessorLink><PredecessorUID>53</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>55</UID><ID>55</ID><Name>All: Individual Demo Videos max 4 min each</Name><Start>2026-05-20T08:00:00</Start><Finish>2026-05-21T17:00:00</Finish><Duration>PT16H0M0S</Duration><PredecessorLink><PredecessorUID>53</PredecessorUID></PredecessorLink></Task>
+    <Task><UID>56</UID><ID>56</ID><Name>FINAL DEADLINE 29 May 2026</Name><Start>2026-05-29T08:00:00</Start><Finish>2026-05-29T17:00:00</Finish><Milestone>1</Milestone></Task>
+  </Tasks>
+  <Assignments>
+    <Assignment><UID>1</UID><TaskUID>16</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+    <Assignment><UID>2</UID><TaskUID>17</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+    <Assignment><UID>3</UID><TaskUID>18</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+    <Assignment><UID>4</UID><TaskUID>19</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+    <Assignment><UID>5</UID><TaskUID>20</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+    <Assignment><UID>6</UID><TaskUID>21</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>7</UID><TaskUID>22</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>8</UID><TaskUID>23</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>9</UID><TaskUID>24</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>10</UID><TaskUID>25</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>11</UID><TaskUID>26</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>12</UID><TaskUID>27</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>13</UID><TaskUID>28</TaskUID><ResourceUID>3</ResourceUID></Assignment>
+    <Assignment><UID>14</UID><TaskUID>29</TaskUID><ResourceUID>3</ResourceUID></Assignment>
+    <Assignment><UID>15</UID><TaskUID>30</TaskUID><ResourceUID>3</ResourceUID></Assignment>
+    <Assignment><UID>16</UID><TaskUID>31</TaskUID><ResourceUID>3</ResourceUID></Assignment>
+    <Assignment><UID>17</UID><TaskUID>32</TaskUID><ResourceUID>4</ResourceUID></Assignment>
+    <Assignment><UID>18</UID><TaskUID>33</TaskUID><ResourceUID>4</ResourceUID></Assignment>
+    <Assignment><UID>19</UID><TaskUID>34</TaskUID><ResourceUID>4</ResourceUID></Assignment>
+    <Assignment><UID>20</UID><TaskUID>35</TaskUID><ResourceUID>4</ResourceUID></Assignment>
+    <!-- Swing Assignments -->
+    <Assignment><UID>21</UID><TaskUID>43</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+    <Assignment><UID>22</UID><TaskUID>44</TaskUID><ResourceUID>3</ResourceUID></Assignment>
+    <Assignment><UID>23</UID><TaskUID>45</TaskUID><ResourceUID>4</ResourceUID></Assignment>
+    <Assignment><UID>24</UID><TaskUID>46</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <!-- All Team Assignments -->
+    <Assignment><UID>25</UID><TaskUID>1</TaskUID><ResourceUID>5</ResourceUID></Assignment>
+    <Assignment><UID>26</UID><TaskUID>4</TaskUID><ResourceUID>5</ResourceUID></Assignment>
+    <Assignment><UID>27</UID><TaskUID>36</TaskUID><ResourceUID>5</ResourceUID></Assignment>
+    <Assignment><UID>28</UID><TaskUID>40</TaskUID><ResourceUID>5</ResourceUID></Assignment>
+  </Assignments>
+</Project>

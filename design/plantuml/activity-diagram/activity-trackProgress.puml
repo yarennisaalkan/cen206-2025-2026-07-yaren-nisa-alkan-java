@@ -1,0 +1,52 @@
+@startuml activity_trackProgress
+
+title Track Skill Progress Activity Diagram\nPersonal Career Tracker
+
+skinparam ActivityBackgroundColor #E8F5E9
+skinparam ActivityBorderColor #4CAF50
+skinparam ActivityDiamondBackgroundColor #FFF3E0
+skinparam ActivityDiamondBorderColor #FF9800
+skinparam ArrowColor #333
+
+start
+
+:Select "Skill Development Progress";
+:Fetch User Skills from Repository;
+
+if (Has existing skills?) then (yes)
+    :Display List of Skills;
+    :Select Skill to Update;
+    :Display Current Progress %;
+    
+    :Enter New Progress % (0-100);
+    
+    if (Is valid percentage?) then (yes)
+        :Update Skill Object;
+        
+        if (Progress == 100%) then (yes)
+            :Upgrade Skill Level;
+            note right
+                e.g., INTERMEDIATE -> ADVANCED
+            end note
+            :Reset Progress to 0%;
+        else (no)
+            ' Just update percentage
+        endif
+        
+        :Save Updated Skill to Repository;
+        :Display "Progress Updated";
+        
+    else (no)
+        :Display "Invalid Percentage Error";
+    endif
+    
+else (no)
+    :Display "No Skills Found";
+    :Prompt to Add New Skill;
+endif
+
+:Return to Skill Menu;
+
+stop
+
+@enduml

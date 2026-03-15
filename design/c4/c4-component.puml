@@ -1,0 +1,43 @@
+@startuml c4_component
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram (Library Module Layer)\nPersonal Career Tracker
+
+Container(app_module, "Application Module (UI)", "Java Console", "Command-line interface and menus.")
+
+Container_Boundary(lib_module, "Library Module") {
+    
+    Component(settings_config, "Storage Configuration", "Java Class", "Manages active backend (BINARY, SQLITE, MYSQL) and reads/writes config.properties")
+    
+    Component(service_layer, "Service Layer", "Java Classes", "AuthenticationService, JobAppService, SkillService, etc. Executes business logic.")
+    
+    Component(repo_factory, "Repository Factory", "Java Singleton", "Creates appropriate IRepository instances based on Storage Configuration.")
+    
+    Component(repo_interface, "Repository Interface", "Java Interface (IRepository<T>)", "Defines generic CRUD operations.")
+    
+    Component(binary_repo, "Binary Repository", "Java Class", "Implements IRepository using Java Object Serialization.")
+    Component(sqlite_repo, "SQLite Repository", "Java Class", "Implements IRepository using SQLite JDBC.")
+    Component(mysql_repo, "MySQL Repository", "Java Class", "Implements IRepository using MySQL JDBC.")
+}
+
+System_Ext(file_system, "Local File System", "Stores data and config")
+System_Ext(sqlite_db, "SQLite Database", "Local DB")
+System_Ext(mysql_db, "MySQL Server", "Remote DB")
+
+Rel(app_module, service_layer, "Uses", "Method Calls")
+Rel(app_module, settings_config, "Configures backend", "Method Calls")
+
+Rel(service_layer, repo_interface, "Uses", "Dependency Injection")
+Rel(repo_factory, repo_interface, "Returns implementation of", "Dependency Injection")
+Rel(repo_factory, settings_config, "Reads active type from", "Method Calls")
+Rel(repo_factory, binary_repo, "Creates", "Method Calls")
+Rel(repo_factory, sqlite_repo, "Creates", "Method Calls")
+Rel(repo_factory, mysql_repo, "Creates", "Method Calls")
+
+Rel(binary_repo, file_system, "Reads/Writes", "Object Streams")
+Rel(settings_config, file_system, "Reads/Writes", "Properties")
+Rel(sqlite_repo, sqlite_db, "Reads/Writes", "JDBC")
+Rel(mysql_repo, mysql_db, "Reads/Writes", "JDBC")
+
+SHOW_LEGEND()
+@enduml
