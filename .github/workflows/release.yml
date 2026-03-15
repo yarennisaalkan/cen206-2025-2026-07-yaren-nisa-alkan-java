@@ -136,38 +136,43 @@ jobs:
       #    path: coveragereport
           
       - name: Get Commit Summary
+        if: startsWith(github.ref, 'refs/tags/')
         id: commit_summary
-        run: echo "::set-output name=summary::$(git log --format=%B -n 10 ${{ github.sha }})"
+        run: echo "summary=$(git log --format=%B -n 10 ${{ github.sha }})" >> $GITHUB_OUTPUT
 
       - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
         id: create_common_release
         uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref }}
           release_name: Release ${{ github.ref }}
           body: |
             Changes in this release:
             ${{ steps.commit_summary.outputs.summary }}
-            
-            Asst. Prof. Dr. Ugur CORUH
           draft: false
           prerelease: false
                 
       - name: Compress Test Coverage Report
+        if: startsWith(github.ref, 'refs/tags/')
         run: tar -czvf test-coverage-report.tar.gz -C ctracker-app/target/site/coveragereport .
         
       - name: Compress Doc Coverage Report
+        if: startsWith(github.ref, 'refs/tags/')
         run: tar -czvf doc-coverage-report.tar.gz -C ctracker-app/target/site/coverxygen .
 
       - name: Compress Doxygen Documentation
+        if: startsWith(github.ref, 'refs/tags/')
         run: tar -czvf app-documents.tar.gz -C ctracker-app/target/site/doxygen .
                 
       - name: Compress Web Site
+        if: startsWith(github.ref, 'refs/tags/')
         run: tar -czvf app-website.tar.gz -C ctracker-app/target/site .
         
       - name: Upload release asset
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -175,9 +180,10 @@ jobs:
           asset_name: ctracker.jar
           asset_content_type: application/jar
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Test Coverage Report
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -185,9 +191,10 @@ jobs:
           asset_name: test-coverage-report.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Doc Coverage Report
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -195,9 +202,10 @@ jobs:
           asset_name: doc-coverage-report.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Doxygen Documentation
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -205,9 +213,10 @@ jobs:
           asset_name: app-documents.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Upload Web Site
+        if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_common_release.outputs.upload_url }}
@@ -215,10 +224,11 @@ jobs:
           asset_name: app-website.tar.gz
           asset_content_type: application/gzip
         env:
-          GITHUB_TOKEN: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
       - name: Deploy Web Site
+        if: startsWith(github.ref, 'refs/tags/')
         uses: peaceiris/actions-gh-pages@v3
         with:
-          github_token: ${{ secrets.MAVEN_TEMPLATE_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./ctracker-app/target/site
