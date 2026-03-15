@@ -1,0 +1,111 @@
+@startuml seq_addApplication
+
+title Add New Job Application Flow\nPersonal Career Tracker
+
+skinparam sequenceArrowThickness 2
+skinparam sequenceParticipantBorderColor #3F51B5
+skinparam sequenceLifeLineBorderColor #999
+skinparam noteBorderColor #FF9800
+
+actor "User" as User
+participant "ConsoleUI" as UI
+participant "InputValidator" as Validator
+participant "PersonalCareerTracker" as App
+participant "JobApplicationService" as Service
+participant "IRepository<JobApplication>" as Repo
+participant "RepositoryFactory" as Factory
+participant "StorageConfig" as Config
+
+== Main Menu -> Job Application Module ==
+
+User -> UI : "2" (Job Application Tracker)
+activate UI
+
+UI -> App : handleJobAppMenu()
+activate App
+
+App -> UI : displaySubMenu("Job Application", options)
+UI --> User : 1. Add Application\n2. View Applications\n3. Update Status
+
+User -> UI : "1" (Add Application)
+
+== Application Data Entry ==
+
+App -> UI : getStringInput("Company name:")
+UI --> User : "Company name:"
+User -> UI : "Google"
+UI -> Validator : isNotEmpty("Google")
+Validator --> UI : true
+UI --> App : "Google"
+
+App -> UI : getStringInput("Position:")
+UI --> User : "Position:"
+User -> UI : "Software Engineer"
+UI -> Validator : isNotEmpty("Software Engineer")
+Validator --> UI : true
+UI --> App : "Software Engineer"
+
+App -> UI : getDateInput("Application date:")
+UI --> User : "Application date (dd/MM/yyyy):"
+User -> UI : "14/03/2026"
+UI -> Validator : isValidDate("14/03/2026")
+Validator --> UI : true
+UI --> App : Date(14/03/2026)
+
+App -> UI : getStringInput("Expected salary:")
+UI --> User : "Expected salary:"
+User -> UI : "150000"
+UI --> App : "150000"
+
+App -> UI : getStringInput("Location:")
+UI --> User : "Location:"
+User -> UI : "Istanbul"
+UI --> App : "Istanbul"
+
+== Create & Save Application Object ==
+
+App -> App : new JobApplication(\n  "Google",\n  "Software Engineer",\n  Date(14/03/2026))
+note right of App
+  status = PENDING (default)
+  userId = currentUser.getId()
+  salary = 150000
+  location = "Istanbul"
+end note
+
+App -> Service : addApplication(jobApp)
+activate Service
+
+Service -> Service : jobApp.validate()
+
+alt Validation Successful
+    Service -> Factory : getInstance()
+    activate Factory
+    Factory -> Config : getActiveBackend()
+    activate Config
+    Config --> Factory : StorageType.BINARY
+    deactivate Config
+    Factory --> Service : IRepository<JobApplication>
+    deactivate Factory
+
+    Service -> Repo : save(jobApp)
+    activate Repo
+    Repo -> Repo : writeToFile()
+    Repo --> Service : void
+    deactivate Repo
+
+    Service --> App : true
+    deactivate Service
+
+    App -> UI : displaySuccess("Application added successfully!")
+    UI --> User : "Application added successfully!\nGoogle - Software Engineer"
+
+else Validation Failed
+    Service --> App : false
+    App -> UI : displayError("Missing info! Please fill all fields.")
+    UI --> User : "Missing info!"
+end
+
+deactivate App
+deactivate UI
+
+@enduml

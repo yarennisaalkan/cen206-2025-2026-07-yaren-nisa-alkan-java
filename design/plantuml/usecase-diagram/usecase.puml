@@ -1,0 +1,81 @@
+@startuml use_case_diagram
+
+title Use Case Diagram\nPersonal Career Tracker
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+    BackgroundColor #E8F5E9
+    BorderColor #4CAF50
+    ArrowColor #333
+}
+skinparam actor {
+    BackgroundColor #E3F2FD
+    BorderColor #2196F3
+}
+
+actor "User" as User
+
+rectangle "Personal Career Tracker System" {
+
+    ' Authentication Module
+    package "Authentication" {
+        usecase "Login" as UC_Login
+        usecase "Register" as UC_Register
+        usecase "Guest Mode" as UC_Guest
+        note right of UC_Guest : Limited access\n(view only, no login required)
+    }
+
+    ' Job Application Module
+    package "Job Application Tracker" {
+        usecase "Add Application" as UC_AddApp
+        usecase "View Applications" as UC_ViewApps
+        usecase "Update Application Status" as UC_UpdateStatus
+    }
+
+    ' Skill Development Module
+    package "Skill Development Progress" {
+        usecase "Set Skills" as UC_SetSkills
+        usecase "Track Progress" as UC_TrackProgress
+    }
+
+    ' Interview Notes Module
+    package "Interview Preparation Notes" {
+        usecase "Create Notes" as UC_CreateNotes
+        usecase "View Notes" as UC_ViewNotes
+    }
+
+    ' Milestone Module
+    package "Career Milestone Logging" {
+        usecase "Log Milestone" as UC_LogMilestone
+        usecase "View Milestones" as UC_ViewMilestones
+    }
+
+    ' Settings Module
+    package "Settings" {
+        usecase "Change Storage Backend" as UC_ChangeStorage
+    }
+    
+}
+
+' Actor to Use Case associations
+User --> UC_Login
+User --> UC_Register
+User --> UC_Guest
+
+User --> UC_AddApp
+User --> UC_ViewApps
+User --> UC_UpdateStatus
+
+User --> UC_SetSkills
+User --> UC_TrackProgress
+
+User --> UC_CreateNotes
+User --> UC_ViewNotes
+
+User --> UC_LogMilestone
+User --> UC_ViewMilestones
+
+User --> UC_ChangeStorage
+
+@enduml

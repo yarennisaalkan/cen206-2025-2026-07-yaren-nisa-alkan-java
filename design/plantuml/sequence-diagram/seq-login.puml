@@ -1,0 +1,69 @@
+@startuml seq_login
+
+title User Login Flow\nPersonal Career Tracker
+
+skinparam sequenceArrowThickness 2
+skinparam sequenceParticipantBorderColor #3F51B5
+skinparam sequenceLifeLineBorderColor #999
+skinparam noteBorderColor #FF9800
+
+actor "User" as User
+participant "ConsoleUI" as UI
+participant "PersonalCareerTracker" as App
+participant "AuthenticationService" as Auth
+participant "IRepository<User>" as Repo
+
+== Login Menu ==
+
+User -> UI : Starts the application
+activate UI
+
+UI -> UI : displayMainMenu()
+UI --> User : 1. Login\n2. Register\n3. Guest Mode
+
+User -> UI : "1" (Login)
+UI -> App : handleAuthMenu()
+activate App
+
+App -> UI : getStringInput("Username:")
+UI --> User : "Username:"
+User -> UI : "yaren_nisa"
+UI --> App : "yaren_nisa"
+
+App -> UI : getStringInput("Password:")
+UI --> User : "Password:"
+User -> UI : "********"
+UI --> App : "********"
+
+== Authentication ==
+
+App -> Auth : login("yaren_nisa", "********")
+activate Auth
+
+Auth -> Auth : hashPassword("********")
+Auth -> Repo : findAll()
+activate Repo
+Repo --> Auth : List<User>
+deactivate Repo
+
+alt User Found & Password Correct
+    Auth -> Auth : currentUser = matchedUser
+    Auth --> App : true
+    deactivate Auth
+    App -> UI : displaySuccess("Login successful!")
+    UI --> User : "Login successful!\nWelcome, Yaren Nisa"
+    App -> UI : displayMainMenu()
+    UI --> User : Main Menu is displayed
+
+else User Not Found or Wrong Password
+    Auth --> App : false
+    App -> UI : displayError("Invalid username or password!")
+    UI --> User : "Invalid username or password!"
+    App -> UI : displayMainMenu()
+    UI --> User : Returns to login menu
+end
+
+deactivate App
+deactivate UI
+
+@enduml

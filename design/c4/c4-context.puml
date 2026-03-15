@@ -1,0 +1,20 @@
+@startuml c4_context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title System Context Diagram\nPersonal Career Tracker
+
+Person(user, "User", "A professional managing their career progression, job applications, skills, and milestones.")
+
+System(pct_system, "Personal Career Tracker", "Allows users to track job applications, manage skills, keep interview notes, and log career milestones.")
+
+System_Ext(file_system, "Local File System", "Stores data in binary format (.dat) and configuration (.properties)")
+System_Ext(sqlite_db, "SQLite Database", "Local lightweight relational database")
+System_Ext(mysql_db, "MySQL Server", "Remote/Local relational database server (Docker/Standalone)")
+
+Rel(user, pct_system, "Uses", "Console UI")
+Rel(pct_system, file_system, "Reads from and writes to", "I/O Stream")
+Rel(pct_system, sqlite_db, "Reads from and writes to", "JDBC")
+Rel(pct_system, mysql_db, "Reads from and writes to", "JDBC")
+
+SHOW_LEGEND()
+@enduml

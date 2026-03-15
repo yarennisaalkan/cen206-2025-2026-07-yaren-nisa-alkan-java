@@ -1,0 +1,38 @@
+@startuml state_applicationStatus
+
+title Application Status State Diagram\nPersonal Career Tracker
+
+skinparam StateBackgroundColor #E8F5E9
+skinparam StateBorderColor #4CAF50
+skinparam ArrowColor #333
+
+[*] --> PENDING : Application Created
+
+state PENDING {
+  PENDING : Application is submitted
+  PENDING : Waiting for HR response
+}
+
+state INTERVIEW_SCHEDULED {
+  INTERVIEW_SCHEDULED : HR Contacted
+  INTERVIEW_SCHEDULED : Date and time set
+}
+
+state ACCEPTED {
+  ACCEPTED : Offer received
+}
+
+state REJECTED {
+  REJECTED : Application declined
+}
+
+PENDING --> INTERVIEW_SCHEDULED : Interview Invite
+PENDING --> REJECTED : Early Rejection
+
+INTERVIEW_SCHEDULED --> ACCEPTED : Passed Interview
+INTERVIEW_SCHEDULED --> REJECTED : Failed Interview
+
+ACCEPTED --> [*] : Process Complete
+REJECTED --> [*] : Process Complete
+
+@enduml

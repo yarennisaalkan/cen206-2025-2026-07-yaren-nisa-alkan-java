@@ -1,0 +1,49 @@
+@startuml activity_addApplication
+
+title Add Job Application Activity Diagram\nPersonal Career Tracker
+
+skinparam ActivityBackgroundColor #E8F5E9
+skinparam ActivityBorderColor #4CAF50
+skinparam ActivityDiamondBackgroundColor #FFF3E0
+skinparam ActivityDiamondBorderColor #FF9800
+skinparam ArrowColor #333
+
+start
+
+:Select "Job Application Tracker";
+:Select "Add Application";
+
+repeat
+    :Enter Company Name;
+    :Enter Position;
+    :Enter Application Date;
+    :Enter Expected Salary;
+    :Enter Location;
+    
+    :Validate Input Fields;
+    
+    if (Are all fields valid?) then (yes)
+        :Create JobApplication Object;
+        :Set Status to PENDING;
+        :Determine Active Storage Backend;
+        :Save Application to Storage;
+        
+        if (Save successful?) then (yes)
+            :Display "Application Added";
+            :Return to Job Application Menu;
+            break
+        else (no)
+            :Display "Storage Error";
+            :Log Error Details;
+            break
+        endif
+    else (no)
+        :Display "Validation Error";
+        :Highlight missing parameters;
+    endif
+
+repeat while (Try again?)
+
+stop
+
+@enduml

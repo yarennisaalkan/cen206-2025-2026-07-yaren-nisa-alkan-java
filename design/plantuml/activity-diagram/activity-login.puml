@@ -1,0 +1,48 @@
+@startuml activity_login
+
+title User Login Activity Diagram\nPersonal Career Tracker
+
+skinparam ActivityBackgroundColor #E8F5E9
+skinparam ActivityBorderColor #4CAF50
+skinparam ActivityDiamondBackgroundColor #FFF3E0
+skinparam ActivityDiamondBorderColor #FF9800
+skinparam ArrowColor #333
+
+start
+
+:Open Application;
+:Display Main Menu;
+:Select "Login" Option;
+
+repeat
+    :Prompt for Username;
+    :Enter Username;
+    :Prompt for Password;
+    :Enter Password;
+    
+    :Authenticate User;
+    note right
+        Hash password and
+        compare with database
+    end note
+    
+    if (Credentials Valid?) then (yes)
+        :Set Current User;
+        :Display "Login Successful";
+        :Load User Dashboard;
+        break
+    else (no)
+        :Display "Invalid Credentials";
+        if (Try Again?) then (yes)
+            ' loop back
+        else (no)
+            :Return to Main Menu;
+            stop
+        endif
+    endif
+
+repeat while (Retry login)
+
+stop
+
+@enduml

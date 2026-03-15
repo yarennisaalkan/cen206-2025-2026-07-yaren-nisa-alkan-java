@@ -1,0 +1,25 @@
+@startuml c4_container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container Diagram\nPersonal Career Tracker
+
+Person(user, "User", "A professional managing their career progression.")
+
+System_Boundary(pct_system, "Personal Career Tracker") {
+    Container(app_module, "Application Module", "Java Console", "Provides the command-line interface, menus, and application entry point.")
+    Container(lib_module, "Library Module", "Java Archive (JAR)", "Contains the core business logic, entities, and repository implementations.")
+}
+
+System_Ext(file_system, "Local File System", "Stores .dat and .properties files")
+System_Ext(sqlite_db, "SQLite Database", "Local relational database")
+System_Ext(mysql_db, "MySQL Server", "Relational database server")
+
+Rel(user, app_module, "Interacts with", "Terminal/Console")
+Rel(app_module, lib_module, "Uses", "Method Calls")
+
+Rel(lib_module, file_system, "Reads/Writes Config and Data", "java.io")
+Rel(lib_module, sqlite_db, "Reads/Writes Data", "JDBC, Port 3306(MySQL default) or file")
+Rel(lib_module, mysql_db, "Reads/Writes Data", "JDBC, Port 3306")
+
+SHOW_LEGEND()
+@enduml

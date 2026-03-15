@@ -1,0 +1,262 @@
+@startgantt
+title CEN206 OOP - Personal Career Tracker | Project Gantt Plan
+printscale daily
+Project starts 2026-03-09
+saturday are closed
+sunday are closed
+
+-- Sprint 1: Setup and Planning --
+
+[Project Planning + Approval + Repo Setup] as [M1] lasts 1 days
+[M1] starts 2026-03-09
+[M1] is colored in LightBlue
+
+[Environment Setup JDK17+Eclipse+Docker+WSL] as [M2] lasts 1 days
+[M2] starts 2026-03-09
+[M2] is colored in LightBlue
+
+[LICENSE + Kanban Board + Branch Protection] as [M3] lasts 1 days
+[M3] starts 2026-03-09
+[M3] is colored in LightBlue
+
+-- Sprint 1: Design-First Phase --
+
+[PlantUML Class Diagram] as [D1] lasts 1 days
+[D1] starts at [M1]'s end
+[D1] is colored in Gold
+
+[PlantUML Sequence Diagrams min 3] as [D2] lasts 1 days
+[D2] starts at [D1]'s end
+[D2] is colored in Gold
+
+[PlantUML Use-Case Diagram] as [D3] lasts 1 days
+[D3] starts at [D1]'s end
+[D3] is colored in Gold
+
+[PlantUML Activity Diagrams] as [D4] lasts 1 days
+[D4] starts at [D2]'s end
+[D4] is colored in Gold
+
+[PlantUML State Diagram ApplicationStatus] as [D5] lasts 1 days
+[D5] starts at [D2]'s end
+[D5] is colored in Gold
+
+[PlantUML ER Diagram] as [D6] lasts 1 days
+[D6] starts at [D2]'s end
+[D6] is colored in Gold
+
+[PlantUML Gantt Diagram] as [D7] lasts 1 days
+[D7] starts at [D4]'s end
+[D7] is colored in Gold
+
+[C4 Model Context + Container + Component] as [D8] lasts 1 days
+[D8] starts at [M1]'s end
+[D8] is colored in Gold
+
+[UMPLE Domain Model] as [D9] lasts 1 days
+[D9] starts at [D8]'s end
+[D9] is colored in Gold
+
+[Figma Console Wireframes all screens] as [D10] lasts 1 days
+[D10] starts at [D1]'s end
+[D10] is colored in Gold
+
+[draw.io Deployment Diagram] as [D11] lasts 1 days
+[D11] starts at [D8]'s end
+[D11] is colored in Gold
+
+[ProjectLibre Gantt xml] as [D12] lasts 1 days
+[D12] starts at [D7]'s end
+[D12] is colored in Gold
+
+-- Sprint 1: Yaren Nisa Alkan --
+
+[Yaren: BaseEntity + ApplicationStatus enum] as [Y1] lasts 1 days
+[Y1] starts at [D1]'s end
+[Y1] is colored in Violet
+
+[Yaren: User Model + Auth Login+Register+Guest] as [Y2] lasts 3 days
+[Y2] starts at [Y1]'s end
+[Y2] is colored in Violet
+
+[Yaren: JUnit5 Tests Auth] as [Y3] lasts 2 days
+[Y3] starts at [Y2]'s end
+[Y3] is colored in Violet
+
+[Yaren: Doxygen PDF lib+test] as [Y4] lasts 1 days
+[Y4] starts at [Y3]'s end
+[Y4] is colored in Violet
+
+[Yaren: JaCoCo HTML Report] as [Y5] lasts 1 days
+[Y5] starts at [Y4]'s end
+[Y5] is colored in Violet
+
+-- Sprint 1: Ahmet Eren Yuksel --
+
+[Ahmet: IRepository Interface] as [A1] lasts 1 days
+[A1] starts at [D1]'s end
+[A1] is colored in CornflowerBlue
+
+[Ahmet: BinaryRepository] as [A2] lasts 1 days
+[A2] starts at [A1]'s end
+[A2] is colored in CornflowerBlue
+
+[Ahmet: SqliteRepository] as [A3] lasts 1 days
+[A3] starts at [A1]'s end
+[A3] is colored in CornflowerBlue
+
+[Ahmet: MySqlRepository] as [A4] lasts 1 days
+[A4] starts at [A2]'s end
+[A4] is colored in CornflowerBlue
+
+[Ahmet: RepositoryFactory + StorageConfig] as [A5] lasts 1 days
+[A5] starts at [A4]'s end
+[A5] is colored in CornflowerBlue
+
+[Ahmet: docker-compose.yml] as [A6] lasts 1 days
+[A6] starts at [A4]'s end
+[A6] is colored in CornflowerBlue
+
+[Ahmet: JUnit5 Tests Binary+Sqlite+MySQL] as [A7] lasts 2 days
+[A7] starts at [A5]'s end
+[A7] is colored in CornflowerBlue
+
+-- Sprint 1: Sudenaz Orhan --
+
+[Sudenaz: JobApplication CRUD + Console Menu] as [S1] lasts 2 days
+[S1] starts at [A1]'s end
+[S1] is colored in Orange
+
+[Sudenaz: Skill CRUD + Console Menu] as [S2] lasts 1 days
+[S2] starts at [S1]'s end
+[S2] is colored in Orange
+
+[Sudenaz: Console Keyboard Navigation] as [S3] lasts 1 days
+[S3] starts at [S2]'s end
+[S3] is colored in Orange
+
+[Sudenaz: JUnit5 Tests JobApp+Skill] as [S4] lasts 1 days
+[S4] starts at [S2]'s end
+[S4] is colored in Orange
+
+-- Sprint 1: Dilruba Tan --
+
+[Dilruba: InterviewNote CRUD + Console Menu] as [DL1] lasts 2 days
+[DL1] starts at [A1]'s end
+[DL1] is colored in LightGreen
+
+[Dilruba: Milestone CRUD + Console Menu] as [DL2] lasts 1 days
+[DL2] starts at [DL1]'s end
+[DL2] is colored in LightGreen
+
+[Dilruba: Settings Menu Runtime Backend Switch] as [DL3] lasts 1 days
+[DL3] starts at [DL2]'s end
+[DL3] is colored in LightGreen
+
+[Dilruba: JUnit5 Tests InterviewNote+Milestone] as [DL4] lasts 1 days
+[DL4] starts at [DL2]'s end
+[DL4] is colored in LightGreen
+
+-- Sprint 1: All Team Midterm Wrap-Up --
+
+[All: mvn verify Windows + WSL 0 errors] as [T1] lasts 2 days
+[T1] starts at [Y5]'s end
+[T1] starts at [A7]'s end
+[T1] starts at [S4]'s end
+[T1] starts at [DL4]'s end
+[T1] is colored in LightCoral
+
+[All: mvn checkstyle + spotbugs 0 violations] as [T2] lasts 1 days
+[T2] starts at [T1]'s end
+[T2] is colored in LightCoral
+
+[All: Project Report + CHANGELOG v1.0.0] as [T3] lasts 1 days
+[T3] starts at [Y5]'s end
+[T3] starts at [A7]'s end
+[T3] starts at [S4]'s end
+[T3] starts at [DL4]'s end
+[T3] is colored in LightCoral
+
+[All: GitHub Release midterm-v1.0.0 18 artifacts] as [T4] lasts 1 days
+[T4] starts at [T1]'s end
+[T4] starts at [T3]'s end
+[T4] is colored in LightCoral
+
+[All: Teams ZIP + Videos max 4 min each] as [T5] lasts 1 days
+[T5] starts at [T4]'s end
+[T5] is colored in LightCoral
+
+[MIDTERM DEADLINE 27 March 2026] as [VIZE] lasts 1 days
+[VIZE] starts 2026-03-27
+[VIZE] is colored in Red
+
+-- Sprint 2: Final GUI Design --
+
+[All: Figma Swing GUI Wireframes all screens] as [F0] lasts 5 days
+[F0] starts 2026-04-06
+[F0] is colored in LightSkyBlue
+
+-- Sprint 2: Swing GUI Implementation --
+
+[Yaren: MainFrame + MVC Architecture] as [F1] lasts 10 days
+[F1] starts at [F0]'s end
+[F1] is colored in Violet
+
+[Sudenaz: JobApplication + Skill Swing Screens] as [F2] lasts 10 days
+[F2] starts at [F0]'s end
+[F2] is colored in Orange
+
+[Dilruba: InterviewNote + Milestone Swing Screens] as [F3] lasts 10 days
+[F3] starts at [F0]'s end
+[F3] is colored in LightGreen
+
+[Ahmet: Settings + Storage Swing Screens] as [F4] lasts 10 days
+[F4] starts at [F0]'s end
+[F4] is colored in CornflowerBlue
+
+-- Sprint 2: Quality and Patterns --
+
+[All: Design Patterns Factory+Facade+Observer] as [F5] lasts 5 days
+[F5] starts at [F1]'s end
+[F5] is colored in LightSkyBlue
+
+[All: Code Smell Detection + Refactoring min 3] as [F6] lasts 4 days
+[F6] starts at [F5]'s end
+[F6] is colored in LightSkyBlue
+
+[All: GitHub Actions CI/CD Pipeline] as [F7] lasts 4 days
+[F7] starts at [F5]'s end
+[F7] is colored in LightSkyBlue
+
+[All: JUnit5 Update min 80 pct + Doxygen] as [F8] lasts 4 days
+[F8] starts at [F6]'s end
+[F8] is colored in LightCoral
+
+[Ahmet: Update PlantUML+C4+UMPLE+draw.io] as [F9] lasts 4 days
+[F9] starts at [F6]'s end
+[F9] is colored in CornflowerBlue
+
+-- Sprint 2: Final Wrap-Up --
+
+[All: Social Impact + Ethics + AI Declaration] as [F10] lasts 3 days
+[F10] starts at [F8]'s end
+[F10] is colored in LightCoral
+
+[All: Final Report + Presentation max 10 slides] as [F11] lasts 4 days
+[F11] starts at [F8]'s end
+[F11] is colored in LightCoral
+
+[All: GitHub Release final-v2.0.0 + Teams ZIP] as [F12] lasts 2 days
+[F12] starts at [F11]'s end
+[F12] is colored in LightCoral
+
+[All: Individual Demo Videos max 4 min each] as [F13] lasts 2 days
+[F13] starts at [F11]'s end
+[F13] is colored in LightCoral
+
+[FINAL DEADLINE 29 May 2026] as [FINAL] lasts 1 days
+[FINAL] starts 2026-05-29
+[FINAL] is colored in Red
+
+@endgantt
+

@@ -1,0 +1,364 @@
+@startuml PersonalCareerTracker
+
+title Personal Career Tracker - UML Class Diagram\n(Project 07 - CEN206 Term Project)
+
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam classBorderColor #3F51B5
+skinparam packageBorderColor #9E9E9E
+skinparam arrowColor #333
+skinparam defaultFontSize 11
+
+' ==========================================
+'  ENUMS
+' ==========================================
+package "Enums" #FFF3E0 {
+
+    enum ApplicationStatus {
+        PENDING
+        REJECTED
+        INTERVIEW_SCHEDULED
+        ACCEPTED
+    }
+
+    enum SkillLevel {
+        BEGINNER
+        INTERMEDIATE
+        ADVANCED
+        EXPERT
+    }
+
+    enum MilestoneType {
+        PROMOTION
+        CERTIFICATION
+        PROJECT_COMPLETED
+        AWARD
+        OTHER
+    }
+
+    enum UserRole {
+        REGISTERED
+        GUEST
+    }
+
+    enum StorageType {
+        BINARY
+        SQLITE
+        MYSQL
+    }
+}
+
+' ==========================================
+'  REPOSITORY LAYER
+' ==========================================
+package "Repository Layer" #E3F2FD {
+
+    interface "IRepository<T>" as IRepository {
+        +save(entity: T): void
+        +findById(id: int): T
+        +findAll(): List<T>
+        +update(entity: T): void
+        +delete(id: int): boolean
+    }
+
+    class "BinaryRepository<T>" as BinaryRepo {
+        -filePath: String
+        -dataList: List<T>
+        -writeToFile(): void
+        -readFromFile(): void
+    }
+
+    class "SqliteRepository<T>" as SqliteRepo {
+        -databasePath: String
+        -connection: Connection
+        -tableName: String
+        -openConnection(): void
+        -closeConnection(): void
+    }
+
+    class "MySqlRepository<T>" as MySqlRepo {
+        -host: String
+        -port: int
+        -databaseName: String
+        -username: String
+        -password: String
+        -connection: Connection
+        -openConnection(): void
+        -closeConnection(): void
+    }
+
+    class RepositoryFactory {
+        -{static} instance: RepositoryFactory
+        +{static} getInstance(): RepositoryFactory
+        +createRepository(entityClass: Class<T>): IRepository<T>
+    }
+
+    class StorageConfig {
+        -{static} activeBackend: StorageType
+        -{static} propertiesFile: String
+        +{static} getActiveBackend(): StorageType
+        +{static} setActiveBackend(type: StorageType): void
+        -{static} loadFromFile(): void
+        -{static} saveToFile(): void
+    }
+}
+
+' ==========================================
+'  ENTITY LAYER
+' ==========================================
+package "Entity Layer" #E8F5E9 {
+
+    abstract class BaseEntity {
+        #id: int
+        #createdAt: Date
+        +getId(): int
+        +getCreatedAt(): Date
+        +{abstract} validate(): boolean
+    }
+
+    class User {
+        -username: String
+        -password: String
+        -email: String
+        -fullName: String
+        -role: UserRole
+        +getUsername(): String
+        +getPassword(): String
+        +getEmail(): String
+        +getFullName(): String
+        +validate(): boolean
+    }
+
+    class JobApplication {
+        -company: String
+        -position: String
+        -applicationDate: Date
+        -status: ApplicationStatus
+        -salary: double
+        -location: String
+        -contactPerson: String
+        -userId: int
+        +getCompany(): String
+        +getPosition(): String
+        +getStatus(): ApplicationStatus
+        +setStatus(s: ApplicationStatus): void
+        +getUserId(): int
+        +validate(): boolean
+    }
+
+    class Skill {
+        -name: String
+        -level: SkillLevel
+        -targetLevel: SkillLevel
+        -progressPercentage: int
+        -notes: String
+        -userId: int
+        +getName(): String
+        +getLevel(): SkillLevel
+        +updateProgress(pct: int): void
+        +getUserId(): int
+        +validate(): boolean
+    }
+
+    class InterviewNote {
+        -applicationId: int
+        -companyName: String
+        -interviewDate: Date
+        -questions: List<String>
+        -answers: List<String>
+        -generalNotes: String
+        -rating: int
+        -userId: int
+        +addQuestion(q: String): void
+        +addAnswer(a: String): void
+        +getRating(): int
+        +getUserId(): int
+        +validate(): boolean
+    }
+
+    class CareerMilestone {
+        -title: String
+        -description: String
+        -milestoneDate: Date
+        -type: MilestoneType
+        -userId: int
+        +getTitle(): String
+        +getType(): MilestoneType
+        +getUserId(): int
+        +validate(): boolean
+    }
+}
+
+' ==========================================
+'  SERVICE LAYER
+' ==========================================
+package "Service Layer" #F3E5F5 {
+
+    class AuthenticationService {
+        -userRepo: IRepository<User>
+        -currentUser: User
+        +login(username: String, password: String): boolean
+        +register(user: User): boolean
+        +loginAsGuest(): User
+        +logout(): void
+        +getCurrentUser(): User
+        +isLoggedIn(): boolean
+    }
+
+    class JobApplicationService {
+        -appRepo: IRepository<JobApplication>
+        +addApplication(app: JobApplication): boolean
+        +removeApplication(id: int): boolean
+        +updateStatus(id: int, s: ApplicationStatus): boolean
+        +getByUser(userId: int): List<JobApplication>
+        +search(keyword: String): List<JobApplication>
+    }
+
+    class SkillService {
+        -skillRepo: IRepository<Skill>
+        +addSkill(skill: Skill): boolean
+        +removeSkill(id: int): boolean
+        +updateProgress(id: int, pct: int): boolean
+        +setGoal(id: int, target: SkillLevel): boolean
+        +getByUser(userId: int): List<Skill>
+    }
+
+    class InterviewNoteService {
+        -noteRepo: IRepository<InterviewNote>
+        +addNote(note: InterviewNote): boolean
+        +removeNote(id: int): boolean
+        +getByUser(userId: int): List<InterviewNote>
+        +getByApplication(appId: int): List<InterviewNote>
+        +search(keyword: String): List<InterviewNote>
+    }
+
+    class MilestoneService {
+        -milestoneRepo: IRepository<CareerMilestone>
+        +addMilestone(m: CareerMilestone): boolean
+        +removeMilestone(id: int): boolean
+        +getByUser(userId: int): List<CareerMilestone>
+        +getByType(t: MilestoneType): List<CareerMilestone>
+    }
+}
+
+' ==========================================
+'  UI LAYER
+' ==========================================
+package "UI Layer" #FFEBEE {
+
+    class ConsoleUI {
+        -scanner: Scanner
+        +displayMainMenu(): void
+        +displaySubMenu(title: String, options: String[]): void
+        +getIntInput(prompt: String): int
+        +getStringInput(prompt: String): String
+        +displayMessage(msg: String): void
+        +displayError(msg: String): void
+        +confirmAction(prompt: String): boolean
+    }
+
+    class InputValidator {
+        +{static} isValidEmail(email: String): boolean
+        +{static} isValidPassword(pw: String): boolean
+        +{static} isNotEmpty(val: String): boolean
+        +{static} isValidDate(date: String): boolean
+    }
+
+    class SettingsMenu {
+        -storageConfig: StorageConfig
+        +displayMenu(): void
+        +changeBackend(type: StorageType): void
+    }
+}
+
+' ==========================================
+'  MAIN APPLICATION
+' ==========================================
+class PersonalCareerTracker {
+    -authService: AuthenticationService
+    -jobAppService: JobApplicationService
+    -skillService: SkillService
+    -noteService: InterviewNoteService
+    -milestoneService: MilestoneService
+    -ui: ConsoleUI
+    -repoFactory: RepositoryFactory
+    -isRunning: boolean
+    +start(): void
+    +stop(): void
+    -handleMainMenu(): void
+    -handleAuthMenu(): void
+    -handleJobAppMenu(): void
+    -handleSkillMenu(): void
+    -handleNoteMenu(): void
+    -handleMilestoneMenu(): void
+    -handleSettingsMenu(): void
+    +{static} main(args: String[]): void
+}
+
+' ==========================================
+'  INHERITANCE: BaseEntity -> Entities
+' ==========================================
+BaseEntity <|-- User
+BaseEntity <|-- JobApplication
+BaseEntity <|-- Skill
+BaseEntity <|-- InterviewNote
+BaseEntity <|-- CareerMilestone
+
+' ==========================================
+'  INTERFACE IMPLEMENTATION: IRepository
+' ==========================================
+IRepository <|.. BinaryRepo : implements
+IRepository <|.. SqliteRepo : implements
+IRepository <|.. MySqlRepo : implements
+
+' ==========================================
+'  FACTORY -> Repositories
+' ==========================================
+RepositoryFactory ..> BinaryRepo : creates
+RepositoryFactory ..> SqliteRepo : creates
+RepositoryFactory ..> MySqlRepo : creates
+RepositoryFactory --> StorageConfig : reads
+
+' ==========================================
+'  ENTITY -> ENUM
+' ==========================================
+User --> UserRole
+JobApplication --> ApplicationStatus
+Skill --> SkillLevel
+CareerMilestone --> MilestoneType
+StorageConfig --> StorageType
+RepositoryFactory --> StorageType
+
+' ==========================================
+'  ENTITY ASSOCIATIONS (1 to many)
+' ==========================================
+User "1" -- "0..*" JobApplication : owns >
+User "1" -- "0..*" Skill : tracks >
+User "1" -- "0..*" InterviewNote : writes >
+User "1" -- "0..*" CareerMilestone : logs >
+JobApplication "1" -- "0..*" InterviewNote : has >
+
+' ==========================================
+'  SERVICE -> REPOSITORY (Dependency Injection)
+' ==========================================
+AuthenticationService --> IRepository
+JobApplicationService --> IRepository
+SkillService --> IRepository
+InterviewNoteService --> IRepository
+MilestoneService --> IRepository
+
+' ==========================================
+'  MAIN APP COMPOSITION
+' ==========================================
+PersonalCareerTracker *-- AuthenticationService
+PersonalCareerTracker *-- JobApplicationService
+PersonalCareerTracker *-- SkillService
+PersonalCareerTracker *-- InterviewNoteService
+PersonalCareerTracker *-- MilestoneService
+PersonalCareerTracker *-- ConsoleUI
+PersonalCareerTracker *-- SettingsMenu
+PersonalCareerTracker --> RepositoryFactory
+ConsoleUI --> InputValidator : uses
+SettingsMenu --> StorageConfig : configures
+
+@enduml
