@@ -1,24 +1,22 @@
-# eclipse-java-maven-template
+# personal-career-tracker (CEN206 Term Project)
 
 # Overview
 
-You will generate eclipse maven project with Junit4 from CLI and. Also you will generate jar and then you will run your application. For more information you can check examples [Maven – Maven in 5 Minutes](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html) and [TheNEXUS | A Community Project](https://books.sonatype.com/mvnref-book/reference/index.html)
+Personal Career Tracker is a Java application designed to help individuals track their career progress, job applications, skills, and certifications. This project is developed as part of the CEN206 Term Project.
 
 ## Releases
 
-- [![GitHub release badge](https://badgen.net/github/release/ucoruh/eclipse-java-maven-template)](https://github.com/ucoruh/eclipse-java-maven-template/releases/latest)
+- [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/releases/latest)
 
 ## Platforms
 
 - ![Ubuntu badge](assets/badge-ubuntu.svg)
-
 - ![macOS badge](assets/badge-macos.svg)
-
 - ![Windows badge](assets/badge-windows.svg)
 
 ## Test Coverage
 
-[![Release](https://github.com/ucoruh/eclipse-java-maven-template/actions/workflows/release.yml/badge.svg)](https://github.com/ucoruh/eclipse-java-maven-template/actions/workflows/release.yml)
+[![Release](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/release.yml)
 
 **Coverage**
 
@@ -439,7 +437,7 @@ You can use gitextension to commit your work, check if you get any error than re
 ## Creating a Project
 
 ```bash
-mvn archetype:generate -DgroupId=com.ucoruh.calculator -DartifactId=calculator-app -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
+mvn archetype:generate -DgroupId=com.ucoruh.Ctracker -DartifactId=ctracker-app -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
 ```
 
 ### Import Project to Eclipse
@@ -448,18 +446,18 @@ Use import existing maven project option to import project to Eclipse
 
 ### Rename Files
 
-Rename App.java to CalculatorApp.java and AppTest.java to CalculatorAppTest.java and Generate Calculator.java and CalculatorTest.java
+Rename App.java to CtrackerApp.java and AppTest.java to CtrackerAppTest.java and Generate Ctracker.java and CtrackerTest.java
 
 ```java
-package com.ucoruh.calculator;
+package com.ucoruh.Ctracker;
 
 import org.slf4j.LoggerFactory;
 
 import ch.qos.logback.classic.Logger;
 
-public class Calculator {
+public class Ctracker {
 
-    private static final Logger logger = (Logger) LoggerFactory.getLogger(Calculator.class);
+    private static final Logger logger = (Logger) LoggerFactory.getLogger(Ctracker.class);
 
     /**
      * 
@@ -479,7 +477,7 @@ public class Calculator {
 ```
 
 ```java
-package com.ucoruh.calculator;
+package com.ucoruh.Ctracker;
 
 import java.io.IOException;
 
@@ -491,9 +489,9 @@ import ch.qos.logback.classic.Logger;
  * Hello world!
  *
  */
-public class CalculatorApp {
+public class CtrackerApp {
 
-    private static final Logger logger = (Logger) LoggerFactory.getLogger(CalculatorApp.class);
+    private static final Logger logger = (Logger) LoggerFactory.getLogger(CtrackerApp.class);
 
     public static void main(String[] args) {
 
@@ -539,7 +537,7 @@ Generate test with add new unit test feature in Eclipse
 /**
  * 
  */
-package com.ucoruh.calculator;
+package com.ucoruh.Ctracker;
 
 import static org.junit.Assert.*;
 
@@ -553,7 +551,7 @@ import org.junit.Test;
  * @author ugur.coruh
  *
  */
-public class CalculatorTest {
+public class CtrackerTest {
 
     /**
      * @throws java.lang.Exception
@@ -585,8 +583,8 @@ public class CalculatorTest {
 
     @Test
     public void testAddition() {
-        Calculator calculator = new Calculator();
-        int result = calculator.add(2, 3);
+        Ctracker Ctracker = new Ctracker();
+        int result = Ctracker.add(2, 3);
         assertEquals(5, result);
     }
 
@@ -594,7 +592,7 @@ public class CalculatorTest {
 ```
 
 ```java
-package com.ucoruh.calculator;
+package com.ucoruh.Ctracker;
 
 import static org.junit.Assert.*;
 
@@ -609,7 +607,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-public class CalculatorAppTest {
+public class CtrackerAppTest {
 
     @BeforeClass
     public static void setUpBeforeClass() throws Exception {
@@ -646,8 +644,8 @@ public class CalculatorAppTest {
         System.setOut(new PrintStream(outputStream));
 
         String[] args = new String[] {"0"};
-        // Call the main method of CalculatorApp
-        CalculatorApp.main(args);
+        // Call the main method of CtrackerApp
+        CtrackerApp.main(args);
 
         // Restore original System.in and System.out
         System.setIn(originalIn);
@@ -675,8 +673,8 @@ public class CalculatorAppTest {
         System.setOut(new PrintStream(outputStream));
 
         String[] args = new String[] {"1"};
-        // Call the main method of CalculatorApp
-        CalculatorApp.main(args);
+        // Call the main method of CtrackerApp
+        CtrackerApp.main(args);
 
         // Restore original System.in and System.out
         System.setIn(originalIn);
@@ -699,13 +697,13 @@ public class CalculatorAppTest {
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <!-- The Basics -->
-    <groupId>com.ucoruh.calculator</groupId>
-    <artifactId>calculator-app</artifactId>
+    <groupId>com.ucoruh.Ctracker</groupId>
+    <artifactId>ctracker-app</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <!-- More Project Information -->
-    <name>calculator-app</name>
+    <name>ctracker-app</name>
     <url>https://github.com/ucoruh/eclipse-java-maven-template</url>
     <scm>
         <url>https://github.com/ucoruh/eclipse-java-maven-template</url>
@@ -839,8 +837,8 @@ public class CalculatorAppTest {
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <includes>
-                        <include>**/CalculatorAppTest.java</include>
-                        <include>**/CalculatorTest.java</include>
+                        <include>**/CtrackerAppTest.java</include>
+                        <include>**/CtrackerTest.java</include>
                     </includes>
                 </configuration>
             </plugin>
@@ -889,7 +887,7 @@ public class CalculatorAppTest {
                                 <transformer
                                     implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>
-                                        com.ucoruh.calculator.CalculatorApp</mainClass>
+                                        com.ucoruh.Ctracker.CtrackerApp</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -980,13 +978,13 @@ mvn clean test site package
 You can run application by specify the Main function
 
 ```bash
-java -cp calculator-app-1.0-SNAPSHOT.jar com.ucoruh.calculator.CalculatorApp
+java -cp ctracker-app-1.0-SNAPSHOT.jar com.ucoruh.Ctracker.CtrackerApp
 ```
 
 Output
 
 ```bash
-C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\calculator-app\target>java -cp calculator-app-1.0-SNAPSHOT.jar com.ucoruh.calculator.CalculatorApp
+C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\ctracker-app\target>java -cp ctracker-app-1.0-SNAPSHOT.jar com.ucoruh.Ctracker.CtrackerApp
 Hello World!
 ```
 
@@ -999,7 +997,7 @@ reportgenerator "-reports:target/site/jacoco/jacoco.xml" "-sourcedirs:src/main/j
 Output
 
 ```bash
-C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\calculator-app>reportgenerator "-reports:target/site/jacoco/jacoco.xml" "-sourcedirs:src/main/java" "-targetdir:coveragereport" -reporttypes:Html
+C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\ctracker-app>reportgenerator "-reports:target/site/jacoco/jacoco.xml" "-sourcedirs:src/main/java" "-targetdir:coveragereport" -reporttypes:Html
 2023-05-24T17:26:40: Arguments
 2023-05-24T17:26:40:  -reports:target/site/jacoco/jacoco.xml
 2023-05-24T17:26:40:  -sourcedirs:src/main/java
@@ -1008,7 +1006,7 @@ C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\calculator-app>reportgen
 2023-05-24T17:26:40: Writing report file 'coveragereport\index.html'
 2023-05-24T17:26:40: Report generation took 0,2 seconds
 
-C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\calculator-app>
+C:\Users\ugur.coruh\Desktop\eclipse-java-maven-template\ctracker-app>
 ```
 
 ![](assets/2023-05-25-00-52-27-image.png)
@@ -1047,8 +1045,8 @@ git clone https://github.com/ucoruh/eclipse-java-maven-template.git
 echo Get the current directory
 set "currentDir=%CD%"
 
-echo Change directory to calculator-app
-cd calculator-app
+echo Change directory to ctracker-app
+cd ctracker-app
 
 echo Perform Maven clean, test, site generation, and packaging
 call mvn clean test site package
@@ -1059,8 +1057,8 @@ cd ..
 echo Generate Doxygen HTML and XML Documentation
 call doxygen Doxyfile
 
-echo Change directory to calculator-app
-cd calculator-app
+echo Change directory to ctracker-app
+cd ctracker-app
 
 echo Generate ReportGenerator HTML Report
 call reportgenerator "-reports:target/site/jacoco/jacoco.xml" "-sourcedirs:src/main/java" "-targetdir:target/site/coveragereport" -reporttypes:Html
@@ -1074,7 +1072,7 @@ cd ..
 echo Generate Doxygen Coverage Report
 
 echo Create coverxygen directory
-cd calculator-app
+cd ctracker-app
 cd target
 cd site
 mkdir coverxygen
@@ -1083,19 +1081,19 @@ cd ..
 cd ..
 
 echo Run Coverxygen
-call python -m coverxygen --xml-dir ./calculator-app/target/site/doxygen/xml --src-dir ./ --format lcov --output ./calculator-app/target/site/coverxygen/lcov.info --prefix %currentDir%\calculator-app\
+call python -m coverxygen --xml-dir ./ctracker-app/target/site/doxygen/xml --src-dir ./ --format lcov --output ./ctracker-app/target/site/coverxygen/lcov.info --prefix %currentDir%\ctracker-app\
 
 echo Run lcov genhtml
-call perl C:\ProgramData\chocolatey\lib\lcov\tools\bin\genhtml ./calculator-app\target\site\coverxygen\lcov.info -o calculator-app/target/site/coverxygen
+call perl C:\ProgramData\chocolatey\lib\lcov\tools\bin\genhtml ./ctracker-app\target\site\coverxygen\lcov.info -o ctracker-app/target/site/coverxygen
 
 echo Package Coverage Report-1
-call tar -czvf test-jacoco-report.tar.gz -C calculator-app/target/site/jacoco .
+call tar -czvf test-jacoco-report.tar.gz -C ctracker-app/target/site/jacoco .
 
 echo Package Coverage Report-2
-call tar -czvf test-coverage-report.tar.gz -C calculator-app/target/site/coveragereport .
+call tar -czvf test-coverage-report.tar.gz -C ctracker-app/target/site/coveragereport .
 
 echo Package Code Documentation
-call tar -czvf application-documentation.tar.gz -C calculator-app/target/site/doxygen .
+call tar -czvf application-documentation.tar.gz -C ctracker-app/target/site/doxygen .
 
 echo Package Product Site
 call tar -czvf application-site.tar.gz -C target/site .
@@ -1114,7 +1112,7 @@ pause
 @setlocal enableextensions
 @cd /d "%~dp0"
 
-cd calculator-app
+cd ctracker-app
 
 echo Run Web Site
 echo to Exit Use CTRL+Z CTRL+C
@@ -1133,7 +1131,7 @@ pause
 @cd /d "%~dp0"
 
 echo Running Application
-java -jar calculator-app/target/calculator-app-1.0-SNAPSHOT.jar
+java -jar ctracker-app/target/ctracker-app-1.0-SNAPSHOT.jar
 
 echo Operation Completed!
 pause
