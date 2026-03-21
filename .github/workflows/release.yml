@@ -122,7 +122,9 @@ jobs:
         shell: bash
 
       - name: Perform Maven site generation
-        run: mvn site -pl ctracker-app -am
+        run: |
+          mvn install -pl lib
+          mvn site -pl ctracker-app -am
 
       #- name: Archive Coverage Report
       #  uses: actions/upload-artifact@v2
