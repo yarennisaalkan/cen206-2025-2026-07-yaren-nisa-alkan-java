@@ -23,9 +23,33 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.x'
+
+      - name: Install Doxygen
+        run: sudo apt-get install -y doxygen
+
+      - name: Install LCOV
+        run: sudo apt-get install -y lcov
+
+      - name: Install coverxygen
+        run: pip3 install coverxygen
+
       - name: Build and Test with Maven
         run: mvn clean verify
 
       - name: Generate JaCoCo Report
         run: mvn jacoco:report -pl lib
 
+      - name: Generate Doxygen Documentation
+        run: doxygen Doxyfile-lib
+
+      - name: Generate Coverxygen Documentation Coverage
+        run: |
+          mkdir -p test-coverage/coverxygen
+          python -m coverxygen --xml-dir lib/target/site/doxygen/xml --src-dir . --output test-coverage/coverxygen/lcov.info
+
+      - name: Generate genhtml Documentation Coverage Report
+        run: genhtml test-coverage/coverxygen/lcov.info --legend --title "Documentation Coverage Report" -o test-coverage/coverxygen
