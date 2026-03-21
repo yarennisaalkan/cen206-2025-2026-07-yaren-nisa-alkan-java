@@ -996,6 +996,9 @@ lib/storage.properties
 # Old template remnants
 /calculator-app/
 
+# Claude Code personal settings
+.claude/
+
 # Site generated files
 app/src/site/markdown/readme.md
 app/src/site/resources/
