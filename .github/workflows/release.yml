@@ -104,7 +104,7 @@ jobs:
         run: |
             currentDir=$(pwd)
             mkdir -p $currentDir/ctracker-app/target/site/coverxygen
-            python -m coverxygen --xml-dir $currentDir/ctracker-app/target/site/doxygen/xml --src-dir $currentDir --format lcov --output $currentDir/ctracker-app/target/site/coverxygen/lcov.info --prefix $currentDir/ctracker-app/
+            python -m coverxygen --xml-dir $currentDir/ctracker-app/target/site/doxygen/xml --src-dir $currentDir --format lcov --output $currentDir/ctracker-app/target/site/coverxygen/lcov.info
         
       - name: Run genhtml
         run: genhtml ./ctracker-app/target/site/coverxygen/lcov.info --legend --title "Documentation Coverage Report" -o ctracker-app/target/site/coverxygen

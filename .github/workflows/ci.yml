@@ -38,7 +38,7 @@ jobs:
         run: pip3 install coverxygen
 
       - name: Build and Test with Maven
-        run: mvn clean verify
+        run: mvn clean verify -Dexec.skip=true
 
       - name: Generate JaCoCo Report
         run: mvn jacoco:report -pl lib
