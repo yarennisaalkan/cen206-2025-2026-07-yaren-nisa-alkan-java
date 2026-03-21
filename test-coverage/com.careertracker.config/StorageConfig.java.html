@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StorageConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.config</a> &gt; <span class="el_source">StorageConfig.java</span></div><h1>StorageConfig.java</h1><pre class="source lang-java linenums">/**
+ * @file StorageConfig.java
+ * @brief Manages the active storage backend configuration.
+ */
+package com.careertracker.config;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.Properties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Manages the active storage backend configuration.
+ *
+ * &lt;p&gt;Reads and writes the backend selection to a .properties file
+ * so the choice survives application restarts.&lt;/p&gt;
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public final class StorageConfig {
+
+  /** Logger instance. */
+<span class="fc" id="L27">  private static final Logger LOGGER = LoggerFactory.getLogger(StorageConfig.class);</span>
+
+  /** Properties key for the active backend. */
+  private static final String KEY_BACKEND = &quot;storage.backend&quot;;
+
+  /** Default properties file path. */
+<span class="fc" id="L33">  private static String propertiesPath = &quot;storage.properties&quot;;</span>
+
+  /** Active backend (loaded from properties or default). */
+<span class="fc" id="L36">  private static StorageBackend activeBackend = StorageBackend.BINARY;</span>
+
+  static {
+<span class="fc" id="L39">    load();</span>
+<span class="fc" id="L40">  }</span>
+
+  /**
+   * Private constructor — utility class.
+   */
+  private StorageConfig() {
+  }
+
+  /**
+   * Returns the currently active backend.
+   *
+   * @return active StorageBackend
+   */
+  public static StorageBackend getActiveBackend() {
+<span class="fc" id="L54">    return activeBackend;</span>
+  }
+
+  /**
+   * Sets and persists the active backend to the properties file.
+   *
+   * @param backend the backend to activate
+   */
+  public static void setActiveBackend(StorageBackend backend) {
+<span class="fc" id="L63">    activeBackend = backend;</span>
+<span class="fc" id="L64">    save();</span>
+<span class="fc" id="L65">  }</span>
+
+  /**
+   * Sets the properties file path (useful for testing).
+   *
+   * @param path path to the properties file
+   */
+  public static void setPropertiesPath(String path) {
+<span class="fc" id="L73">    propertiesPath = path;</span>
+<span class="fc" id="L74">    load();</span>
+<span class="fc" id="L75">  }</span>
+
+  /**
+   * Returns the properties file path.
+   *
+   * @return path to the properties file
+   */
+  public static String getPropertiesPath() {
+<span class="fc" id="L83">    return propertiesPath;</span>
+  }
+
+  /**
+   * Loads the backend selection from the properties file.
+   */
+  private static void load() {
+<span class="fc" id="L90">    File file = new File(propertiesPath);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">    if (!file.exists()) {</span>
+<span class="fc" id="L92">      return;</span>
+    }
+<span class="fc" id="L94">    Properties props = new Properties();</span>
+<span class="fc" id="L95">    try (FileInputStream fis = new FileInputStream(file)) {</span>
+<span class="fc" id="L96">      props.load(fis);</span>
+<span class="fc" id="L97">      String val = props.getProperty(KEY_BACKEND, StorageBackend.BINARY.name());</span>
+<span class="fc" id="L98">      activeBackend = StorageBackend.valueOf(val.toUpperCase());</span>
+<span class="fc" id="L99">    } catch (IOException | IllegalArgumentException e) {</span>
+<span class="fc" id="L100">      LOGGER.warn(&quot;Could not load storage config: {}. Using default BINARY.&quot;, e.getMessage());</span>
+<span class="fc" id="L101">      activeBackend = StorageBackend.BINARY;</span>
+<span class="fc" id="L102">    }</span>
+<span class="fc" id="L103">  }</span>
+
+  /**
+   * Saves the current backend selection to the properties file.
+   */
+  private static void save() {
+<span class="fc" id="L109">    Properties props = new Properties();</span>
+<span class="fc" id="L110">    props.setProperty(KEY_BACKEND, activeBackend.name());</span>
+<span class="fc" id="L111">    try (FileOutputStream fos = new FileOutputStream(propertiesPath)) {</span>
+<span class="fc" id="L112">      props.store(fos, &quot;Career Tracker Storage Configuration&quot;);</span>
+<span class="fc" id="L113">    } catch (IOException e) {</span>
+<span class="fc" id="L114">      LOGGER.error(&quot;Could not save storage config: {}&quot;, e.getMessage());</span>
+<span class="fc" id="L115">    }</span>
+<span class="fc" id="L116">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

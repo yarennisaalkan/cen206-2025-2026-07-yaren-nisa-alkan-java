@@ -960,7 +960,44 @@ coverage*[.json, .xml, .info]
 
 # End of https://www.toptal.com/developers/gitignore/api/c,csharp,vs,visualstudio,visualstudiocode,java,maven,c++,cmake,eclipse,netbeans
 
-/calculator-app/src/site/markdown/readme.md
-/calculator-app/src/site/resources/assets/.gitkeep
-/calculator-app/src/site/resources/assets
-/calculator-app/src/site/resources/images/rteu_logo.jpg
+### Project-specific ###
+
+# Build log files
+build*.txt
+compile_err.txt
+compile_log.txt
+test_compile_log.txt
+mvn_log.txt
+mvn_log_final.txt
+verify_log.txt
+test.log
+doxygen.log
+eclipse.log
+
+# Binary tool (should not be committed)
+plantuml.jar
+
+# Helper scripts (development only)
+fix_checkstyle.py
+doxyconfig.txt
+
+# Video files (submitted via Teams ZIP only, NOT committed to GitHub)
+video/
+
+# Data directories (runtime-generated)
+data/
+lib/data/
+app/data/
+
+# Storage properties (runtime-generated)
+storage.properties
+lib/storage.properties
+
+# Old template remnants
+/ctracker-app/
+/calculator-app/
+
+# Site generated files
+app/src/site/markdown/readme.md
+app/src/site/resources/
+

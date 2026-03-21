@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SkillService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.service</a> &gt; <span class="el_source">SkillService.java</span></div><h1>SkillService.java</h1><pre class="source lang-java linenums">/**
+ * @file SkillService.java
+ * @brief Service for managing skill development CRUD operations.
+ */
+package com.careertracker.service;
+
+import com.careertracker.model.Skill;
+import com.careertracker.repository.IRepository;
+import com.careertracker.repository.RepositoryException;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Service for managing skill development CRUD operations.
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public class SkillService {
+
+  /** Logger instance. */
+<span class="fc" id="L24">  private static final Logger LOGGER = LoggerFactory.getLogger(SkillService.class);</span>
+
+  /** Repository for Skill entities. */
+  private final IRepository&lt;Skill&gt; repository;
+
+  /**
+   * Constructs a SkillService.
+   *
+   * @param repository the IRepository implementation to use
+   */
+<span class="fc" id="L34">  public SkillService(IRepository&lt;Skill&gt; repository) {</span>
+<span class="fc" id="L35">    this.repository = repository;</span>
+<span class="fc" id="L36">  }</span>
+
+  /**
+   * Adds a new skill.
+   *
+   * @param skill the skill to add
+   * @return saved skill with assigned id
+   * @throws ServiceException if validation fails or storage error occurs
+   */
+  public Skill add(Skill skill) throws ServiceException {
+<span class="fc bfc" id="L46" title="All 6 branches covered.">    if (skill == null || skill.getName() == null || skill.getName().trim().isEmpty()) {</span>
+<span class="fc" id="L47">      throw new ServiceException(&quot;Skill name is required.&quot;);</span>
+    }
+    try {
+<span class="fc" id="L50">      repository.save(skill);</span>
+<span class="fc" id="L51">      LOGGER.info(&quot;Added skill: {}&quot;, skill.getName());</span>
+<span class="fc" id="L52">      return skill;</span>
+<span class="fc" id="L53">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L54">      throw new ServiceException(&quot;Failed to add skill: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Returns all skills for the given user.
+   *
+   * @param userId the user's id
+   * @return filtered list of skills
+   * @throws ServiceException if storage error occurs
+   */
+  public List&lt;Skill&gt; findByUser(int userId) throws ServiceException {
+    try {
+<span class="fc" id="L67">      List&lt;Skill&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">      for (Skill s : repository.findAll()) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (s.getUserId() == userId) {</span>
+<span class="fc" id="L70">          result.add(s);</span>
+        }
+<span class="fc" id="L72">      }</span>
+<span class="fc" id="L73">      return result;</span>
+<span class="fc" id="L74">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L75">      throw new ServiceException(&quot;Failed to retrieve skills: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Finds a skill by id.
+   *
+   * @param id the skill id
+   * @return found skill or null
+   * @throws ServiceException if storage error occurs
+   */
+  public Skill findById(int id) throws ServiceException {
+    try {
+<span class="fc" id="L88">      return repository.findById(id);</span>
+<span class="fc" id="L89">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L90">      throw new ServiceException(&quot;Failed to find skill: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Updates an existing skill.
+   *
+   * @param skill the skill with updated values
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void update(Skill skill) throws ServiceException {
+    try {
+<span class="fc" id="L102">      repository.update(skill);</span>
+<span class="fc" id="L103">      LOGGER.info(&quot;Updated skill id={}&quot;, skill.getId());</span>
+<span class="fc" id="L104">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L105">      throw new ServiceException(&quot;Failed to update skill: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L106">    }</span>
+<span class="fc" id="L107">  }</span>
+
+  /**
+   * Deletes a skill by id.
+   *
+   * @param id the skill id to delete
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void delete(int id) throws ServiceException {
+    try {
+<span class="fc" id="L117">      repository.delete(id);</span>
+<span class="fc" id="L118">      LOGGER.info(&quot;Deleted skill id={}&quot;, id);</span>
+<span class="fc" id="L119">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L120">      throw new ServiceException(&quot;Failed to delete skill: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L121">    }</span>
+<span class="fc" id="L122">  }</span>
+
+  /**
+   * Returns all skills across all users.
+   *
+   * @return list of all skills
+   * @throws ServiceException if storage error occurs
+   */
+  public List&lt;Skill&gt; findAll() throws ServiceException {
+    try {
+<span class="fc" id="L132">      return repository.findAll();</span>
+<span class="fc" id="L133">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L134">      throw new ServiceException(&quot;Failed to list skills: &quot; + e.getMessage(), e);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
