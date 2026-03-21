@@ -43,7 +43,7 @@ public class BinaryRepository<T extends BaseEntity> implements IRepository<T> {
    * @param entityClass the class of entity stored in this repository
    */
   public BinaryRepository(Class<T> entityClass) {
-    new File(DATA_DIR).mkdirs();
+    new File(DATA_DIR).mkdirs(); // NOPMD: result intentionally ignored; dir may already exist
     this.filePath = DATA_DIR + File.separator + entityClass.getSimpleName() + ".bin";
   }
 

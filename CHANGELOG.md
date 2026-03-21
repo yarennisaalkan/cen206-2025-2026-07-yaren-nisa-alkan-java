@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Enabled SpotBugs static analysis (was skipped); added `spotbugs-exclude.xml` with justified
+  suppressions for DI-pattern false positives (EI_EXPOSE_REP/EI_EXPOSE_REP2, CT_CONSTRUCTOR_THROW)
+  and `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE` in BinaryRepository; 0 bugs reported.
+- Fixed `DM_DEFAULT_ENCODING` SpotBugs warning in `App.java` — Scanner now uses explicit
+  `StandardCharsets.UTF_8` instead of the platform default encoding.
+- Generated and committed Doxygen documentation PDFs (`docs/doxygen-lib.pdf`,
+  `docs/doxygen-test.pdf`) required by midterm submission rules.
+
 ## [1.0.0] - 2026-03-27
 
 ### Added

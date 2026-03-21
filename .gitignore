@@ -994,7 +994,6 @@ storage.properties
 lib/storage.properties
 
 # Old template remnants
-/ctracker-app/
 /calculator-app/
 
 # Site generated files

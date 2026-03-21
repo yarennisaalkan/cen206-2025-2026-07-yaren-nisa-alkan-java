@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclusion filter for Personal Career Tracker.
+
+  Suppressed patterns:
+  1. CT_CONSTRUCTOR_THROW — SqliteRepository / MySqlRepository constructors must
+     throw RepositoryException when table creation fails; this is the intended API
+     contract (checked exception propagation in constructors).  The classes are
+     final-like (no public subclasses), so finalizer attacks are not a real risk.
+
+  2. EI_EXPOSE_REP2 — Storing IRepository<T>, Scanner, PrintStream, Terminal, or
+     service references injected via constructor is the standard Dependency Inversion
+     pattern.  Defensive copying of interface/class references is neither meaningful
+     nor idiomatic in Java.
+
+  3. EI_EXPOSE_REP — Returning the current User object or I/O streams that the
+     caller already owns.  The callers are package-private UI classes that own the
+     same Scanner/PrintStream instances; returning a copy would break the design.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/4.0.0
+        https://raw.githubusercontent.com/spotbugs/spotbugs/4.0.0/spotbugs/etc/findbugsfilter.xsd">
+
+  <!-- BinaryRepository: File.mkdirs() return value intentionally ignored.
+       The call is a best-effort directory creation; the subsequent FileOutputStream
+       in save()/findAll() will throw with a clear message if the directory is missing,
+       so silently ignoring false here is intentional. -->
+  <Match>
+    <Class name="com.careertracker.repository.BinaryRepository"/>
+    <Bug pattern="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"/>
+  </Match>
+
+  <!-- SqliteRepository / MySqlRepository: constructors throw checked exception -->
+  <Match>
+    <Class name="com.careertracker.repository.SqliteRepository"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.repository.MySqlRepository"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+
+  <!-- Service layer: storing injected IRepository<T> reference (DI pattern) -->
+  <Match>
+    <Class name="com.careertracker.service.UserService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.service.JobApplicationService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.service.SkillService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.service.InterviewNoteService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.service.CareerMilestoneService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- UserService.getCurrentUser(): returns the current user owned by this service -->
+  <Match>
+    <Class name="com.careertracker.service.UserService"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+
+  <!-- UI layer: storing injected Scanner/PrintStream/Terminal/service references -->
+  <Match>
+    <Class name="com.careertracker.ui.ConsoleHelper"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.ConsoleHelper"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.JLineMenuNavigator"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.JobApplicationMenu"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.SkillMenu"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.InterviewNoteMenu"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.CareerMilestoneMenu"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.careertracker.ui.MainMenu"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+</FindBugsFilter>
