@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BinaryRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.repository</a> &gt; <span class="el_source">BinaryRepository.java</span></div><h1>BinaryRepository.java</h1><pre class="source lang-java linenums">/**
+ * @file BinaryRepository.java
+ * @brief Binary file storage repository using Java serialization.
+ */
+package com.careertracker.repository;
+
+import com.careertracker.model.BaseEntity;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Binary file storage repository using Java serialization.
+ *
+ * &lt;p&gt;Stores entities in a .bin file using {@link java.io.ObjectOutputStream}.
+ * The entire list is loaded, modified in memory, and rewritten on every mutation.&lt;/p&gt;
+ *
+ * @param &lt;T&gt; the entity type (must extend BaseEntity and be Serializable)
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public class BinaryRepository&lt;T extends BaseEntity&gt; implements IRepository&lt;T&gt; {
+
+  /** Logger instance. */
+<span class="fc" id="L32">  private static final Logger LOGGER = LoggerFactory.getLogger(BinaryRepository.class);</span>
+
+  /** Directory where .bin files are stored. */
+  private static final String DATA_DIR = &quot;data&quot;;
+
+  /** Path to the binary data file. */
+  private final String filePath;
+
+  /**
+   * Constructs a BinaryRepository for the given entity class.
+   *
+   * @param entityClass the class of entity stored in this repository
+   */
+<span class="fc" id="L45">  public BinaryRepository(Class&lt;T&gt; entityClass) {</span>
+<span class="fc" id="L46">    new File(DATA_DIR).mkdirs();</span>
+<span class="fc" id="L47">    this.filePath = DATA_DIR + File.separator + entityClass.getSimpleName() + &quot;.bin&quot;;</span>
+<span class="fc" id="L48">  }</span>
+
+  /**
+   * Returns the file path used by this repository (useful for tests).
+   *
+   * @return absolute or relative file path
+   */
+  public String getFilePath() {
+<span class="fc" id="L56">    return filePath;</span>
+  }
+
+  /**
+   * Saves a new entity. Assigns an auto-incremented id.
+   *
+   * @param entity the entity to save
+   * @throws RepositoryException if writing fails
+   */
+  @Override
+  public void save(T entity) throws RepositoryException {
+<span class="fc" id="L67">    List&lt;T&gt; all = loadAll();</span>
+<span class="fc" id="L68">    int nextId = all.stream().mapToInt(e -&gt; e.getId()).max().orElse(0) + 1;</span>
+<span class="fc" id="L69">    entity.setId(nextId);</span>
+<span class="fc" id="L70">    all.add(entity);</span>
+<span class="fc" id="L71">    writeAll(all);</span>
+<span class="fc" id="L72">    LOGGER.debug(&quot;Saved entity id={} to {}&quot;, nextId, filePath);</span>
+<span class="fc" id="L73">  }</span>
+
+  /**
+   * Finds an entity by id.
+   *
+   * @param id the entity id
+   * @return found entity or null
+   * @throws RepositoryException if reading fails
+   */
+  @Override
+  public T findById(int id) throws RepositoryException {
+<span class="fc bfc" id="L84" title="All 2 branches covered.">    return loadAll().stream().filter(e -&gt; e.getId() == id).findFirst().orElse(null);</span>
+  }
+
+  /**
+   * Returns all stored entities.
+   *
+   * @return list of all entities
+   * @throws RepositoryException if reading fails
+   */
+  @Override
+  public List&lt;T&gt; findAll() throws RepositoryException {
+<span class="fc" id="L95">    return loadAll();</span>
+  }
+
+  /**
+   * Updates an existing entity by replacing it based on id.
+   *
+   * @param entity the entity with updated values
+   * @throws RepositoryException if entity not found or writing fails
+   */
+  @Override
+  public void update(T entity) throws RepositoryException {
+<span class="fc" id="L106">    List&lt;T&gt; all = loadAll();</span>
+<span class="fc" id="L107">    boolean found = false;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">    for (int i = 0; i &lt; all.size(); i++) {</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">      if (all.get(i).getId() == entity.getId()) {</span>
+<span class="fc" id="L110">        all.set(i, entity);</span>
+<span class="fc" id="L111">        found = true;</span>
+<span class="fc" id="L112">        break;</span>
+      }
+    }
+<span class="fc bfc" id="L115" title="All 2 branches covered.">    if (!found) {</span>
+<span class="fc" id="L116">      throw new RepositoryException(&quot;Entity not found for update: id=&quot; + entity.getId());</span>
+    }
+<span class="fc" id="L118">    writeAll(all);</span>
+<span class="fc" id="L119">  }</span>
+
+  /**
+   * Deletes an entity by id.
+   *
+   * @param id the entity id to delete
+   * @throws RepositoryException if entity not found or writing fails
+   */
+  @Override
+  public void delete(int id) throws RepositoryException {
+<span class="fc" id="L129">    List&lt;T&gt; all = loadAll();</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">    boolean removed = all.removeIf(e -&gt; e.getId() == id);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">    if (!removed) {</span>
+<span class="fc" id="L132">      throw new RepositoryException(&quot;Entity not found for delete: id=&quot; + id);</span>
+    }
+<span class="fc" id="L134">    writeAll(all);</span>
+<span class="fc" id="L135">  }</span>
+
+  /**
+   * Loads all entities from the binary file.
+   *
+   * @return list of entities (empty if file not found)
+   * @throws RepositoryException if deserialization fails
+   */
+  @SuppressWarnings(&quot;unchecked&quot;)
+  private List&lt;T&gt; loadAll() throws RepositoryException {
+<span class="fc" id="L145">    File file = new File(filePath);</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">    if (!file.exists()) {</span>
+<span class="fc" id="L147">      return new ArrayList&lt;&gt;();</span>
+    }
+<span class="fc" id="L149">    try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {</span>
+<span class="fc" id="L150">      return (List&lt;T&gt;) ois.readObject();</span>
+<span class="fc" id="L151">    } catch (IOException | ClassNotFoundException e) {</span>
+<span class="fc" id="L152">      throw new RepositoryException(&quot;Failed to load binary data from &quot; + filePath, e);</span>
+    }
+  }
+
+  /**
+   * Writes all entities to the binary file.
+   *
+   * @param entities the list to persist
+   * @throws RepositoryException if serialization fails
+   */
+  private void writeAll(List&lt;T&gt; entities) throws RepositoryException {
+<span class="fc" id="L163">    try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filePath))) {</span>
+<span class="fc" id="L164">      oos.writeObject(entities);</span>
+<span class="fc" id="L165">    } catch (IOException e) {</span>
+<span class="fc" id="L166">      throw new RepositoryException(&quot;Failed to write binary data to &quot; + filePath, e);</span>
+<span class="fc" id="L167">    }</span>
+<span class="fc" id="L168">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CareerMilestoneService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.service</a> &gt; <span class="el_source">CareerMilestoneService.java</span></div><h1>CareerMilestoneService.java</h1><pre class="source lang-java linenums">/**
+ * @file CareerMilestoneService.java
+ * @brief Service for managing career milestone CRUD operations.
+ */
+package com.careertracker.service;
+
+import com.careertracker.model.CareerMilestone;
+import com.careertracker.repository.IRepository;
+import com.careertracker.repository.RepositoryException;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Service for managing career milestone CRUD operations.
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public class CareerMilestoneService {
+
+  /** Logger instance. */
+<span class="fc" id="L24">  private static final Logger LOGGER = LoggerFactory.getLogger(CareerMilestoneService.class);</span>
+
+  /** Repository for CareerMilestone entities. */
+  private final IRepository&lt;CareerMilestone&gt; repository;
+
+  /**
+   * Constructs a CareerMilestoneService.
+   *
+   * @param repository the IRepository implementation to use
+   */
+<span class="fc" id="L34">  public CareerMilestoneService(IRepository&lt;CareerMilestone&gt; repository) {</span>
+<span class="fc" id="L35">    this.repository = repository;</span>
+<span class="fc" id="L36">  }</span>
+
+  /**
+   * Adds a new career milestone.
+   *
+   * @param milestone the career milestone to add
+   * @return saved milestone with assigned id
+   * @throws ServiceException if validation fails or storage error occurs
+   */
+  public CareerMilestone add(CareerMilestone milestone) throws ServiceException {
+<span class="fc bfc" id="L46" title="All 4 branches covered.">    if (milestone == null || milestone.getTitle() == null</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        || milestone.getTitle().trim().isEmpty()) {</span>
+<span class="fc" id="L48">      throw new ServiceException(&quot;Milestone title is required.&quot;);</span>
+    }
+    try {
+<span class="fc" id="L51">      repository.save(milestone);</span>
+<span class="fc" id="L52">      LOGGER.info(&quot;Added career milestone: {}&quot;, milestone.getTitle());</span>
+<span class="fc" id="L53">      return milestone;</span>
+<span class="fc" id="L54">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L55">      throw new ServiceException(&quot;Failed to add milestone: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Returns all milestones for the given user.
+   *
+   * @param userId the user's id
+   * @return filtered list of milestones
+   * @throws ServiceException if storage error occurs
+   */
+  public List&lt;CareerMilestone&gt; findByUser(int userId) throws ServiceException {
+    try {
+<span class="fc" id="L68">      List&lt;CareerMilestone&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">      for (CareerMilestone m : repository.findAll()) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (m.getUserId() == userId) {</span>
+<span class="fc" id="L71">          result.add(m);</span>
+        }
+<span class="fc" id="L73">      }</span>
+<span class="fc" id="L74">      return result;</span>
+<span class="fc" id="L75">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L76">      throw new ServiceException(&quot;Failed to retrieve milestones: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Finds a milestone by id.
+   *
+   * @param id the milestone id
+   * @return found milestone or null
+   * @throws ServiceException if storage error occurs
+   */
+  public CareerMilestone findById(int id) throws ServiceException {
+    try {
+<span class="fc" id="L89">      return repository.findById(id);</span>
+<span class="fc" id="L90">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L91">      throw new ServiceException(&quot;Failed to find milestone: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Updates an existing milestone.
+   *
+   * @param milestone the milestone with updated values
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void update(CareerMilestone milestone) throws ServiceException {
+    try {
+<span class="fc" id="L103">      repository.update(milestone);</span>
+<span class="fc" id="L104">      LOGGER.info(&quot;Updated milestone id={}&quot;, milestone.getId());</span>
+<span class="fc" id="L105">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L106">      throw new ServiceException(&quot;Failed to update milestone: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L107">    }</span>
+<span class="fc" id="L108">  }</span>
+
+  /**
+   * Deletes a milestone by id.
+   *
+   * @param id the milestone id to delete
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void delete(int id) throws ServiceException {
+    try {
+<span class="fc" id="L118">      repository.delete(id);</span>
+<span class="fc" id="L119">      LOGGER.info(&quot;Deleted milestone id={}&quot;, id);</span>
+<span class="fc" id="L120">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L121">      throw new ServiceException(&quot;Failed to delete milestone: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L122">    }</span>
+<span class="fc" id="L123">  }</span>
+
+  /**
+   * Returns all milestones across all users.
+   *
+   * @return list of all milestones
+   * @throws ServiceException if storage error occurs
+   */
+  public List&lt;CareerMilestone&gt; findAll() throws ServiceException {
+    try {
+<span class="fc" id="L133">      return repository.findAll();</span>
+<span class="fc" id="L134">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L135">      throw new ServiceException(&quot;Failed to list milestones: &quot; + e.getMessage(), e);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

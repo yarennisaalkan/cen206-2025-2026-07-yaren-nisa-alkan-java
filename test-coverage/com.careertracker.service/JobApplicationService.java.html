@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JobApplicationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.service</a> &gt; <span class="el_source">JobApplicationService.java</span></div><h1>JobApplicationService.java</h1><pre class="source lang-java linenums">/**
+ * @file JobApplicationService.java
+ * @brief Service for managing job application CRUD operations.
+ */
+package com.careertracker.service;
+
+import com.careertracker.model.ApplicationStatus;
+import com.careertracker.model.JobApplication;
+import com.careertracker.repository.IRepository;
+import com.careertracker.repository.RepositoryException;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Service for managing job application CRUD operations.
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public class JobApplicationService {
+
+  /** Logger instance. */
+<span class="fc" id="L25">  private static final Logger LOGGER = LoggerFactory.getLogger(JobApplicationService.class);</span>
+
+  /** Repository for JobApplication entities. */
+  private final IRepository&lt;JobApplication&gt; repository;
+
+  /**
+   * Constructs a JobApplicationService.
+   *
+   * @param repository the IRepository implementation to use
+   */
+<span class="fc" id="L35">  public JobApplicationService(IRepository&lt;JobApplication&gt; repository) {</span>
+<span class="fc" id="L36">    this.repository = repository;</span>
+<span class="fc" id="L37">  }</span>
+
+  /**
+   * Adds a new job application.
+   *
+   * @param application the job application to add
+   * @return saved application (with assigned id)
+   * @throws ServiceException if validation fails or storage error occurs
+   */
+  public JobApplication add(JobApplication application) throws ServiceException {
+<span class="fc bfc" id="L47" title="All 4 branches covered.">    if (application == null || application.getCompanyName() == null</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        || application.getCompanyName().trim().isEmpty()) {</span>
+<span class="fc" id="L49">      throw new ServiceException(&quot;Company name is required.&quot;);</span>
+    }
+    try {
+<span class="fc" id="L52">      repository.save(application);</span>
+<span class="fc" id="L53">      LOGGER.info(&quot;Added job application for: {}&quot;, application.getCompanyName());</span>
+<span class="fc" id="L54">      return application;</span>
+<span class="fc" id="L55">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L56">      throw new ServiceException(&quot;Failed to add job application: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Returns all job applications for the given user.
+   *
+   * @param userId the user's id
+   * @return list of job applications belonging to that user
+   * @throws ServiceException if storage error occurs
+   */
+  public List&lt;JobApplication&gt; findByUser(int userId) throws ServiceException {
+    try {
+<span class="fc" id="L69">      List&lt;JobApplication&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">      for (JobApplication ja : repository.findAll()) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (ja.getUserId() == userId) {</span>
+<span class="fc" id="L72">          result.add(ja);</span>
+        }
+<span class="fc" id="L74">      }</span>
+<span class="fc" id="L75">      return result;</span>
+<span class="fc" id="L76">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L77">      throw new ServiceException(&quot;Failed to retrieve job applications: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Finds a single job application by id.
+   *
+   * @param id the application id
+   * @return the found application or null
+   * @throws ServiceException if storage error occurs
+   */
+  public JobApplication findById(int id) throws ServiceException {
+    try {
+<span class="fc" id="L90">      return repository.findById(id);</span>
+<span class="fc" id="L91">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L92">      throw new ServiceException(&quot;Failed to find job application: &quot; + e.getMessage(), e);</span>
+    }
+  }
+
+  /**
+   * Updates an existing job application.
+   *
+   * @param application the application with updated values
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void update(JobApplication application) throws ServiceException {
+    try {
+<span class="fc" id="L104">      repository.update(application);</span>
+<span class="fc" id="L105">      LOGGER.info(&quot;Updated job application id={}&quot;, application.getId());</span>
+<span class="fc" id="L106">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L107">      throw new ServiceException(&quot;Failed to update job application: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L108">    }</span>
+<span class="fc" id="L109">  }</span>
+
+  /**
+   * Updates the status of a job application.
+   *
+   * @param id     the application id
+   * @param status the new status
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void updateStatus(int id, ApplicationStatus status) throws ServiceException {
+<span class="fc" id="L119">    JobApplication app = findById(id);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">    if (app == null) {</span>
+<span class="fc" id="L121">      throw new ServiceException(&quot;Job application not found: id=&quot; + id);</span>
+    }
+<span class="fc" id="L123">    app.setStatus(status);</span>
+<span class="fc" id="L124">    update(app);</span>
+<span class="fc" id="L125">  }</span>
+
+  /**
+   * Deletes a job application by id.
+   *
+   * @param id the application id to delete
+   * @throws ServiceException if not found or storage error occurs
+   */
+  public void delete(int id) throws ServiceException {
+    try {
+<span class="fc" id="L135">      repository.delete(id);</span>
+<span class="fc" id="L136">      LOGGER.info(&quot;Deleted job application id={}&quot;, id);</span>
+<span class="fc" id="L137">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L138">      throw new ServiceException(&quot;Failed to delete job application: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L139">    }</span>
+<span class="fc" id="L140">  }</span>
+
+  /**
+   * Returns all job applications (all users).
+   *
+   * @return list of all applications
+   * @throws ServiceException if storage error occurs
+   */
+  public List&lt;JobApplication&gt; findAll() throws ServiceException {
+    try {
+<span class="fc" id="L150">      return repository.findAll();</span>
+<span class="fc" id="L151">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L152">      throw new ServiceException(&quot;Failed to list applications: &quot; + e.getMessage(), e);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
