@@ -52,7 +52,7 @@ jobs:
         shell: bash
         
       - name: Install coverxygen
-        run: pip3 install coverxygen
+        run: pip3 install coverxygen==1.8.0
         shell: bash
         
       - name: Install libxml2-utils
