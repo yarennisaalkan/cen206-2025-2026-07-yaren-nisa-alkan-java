@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.model</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">/**
+ * @file User.java
+ * @brief Represents a system user with authentication credentials.
+ */
+package com.careertracker.model;
+
+
+/**
+ * Represents a system user with authentication credentials.
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public class User extends BaseEntity {
+
+  /** Serial version UID for serialization compatibility. */
+  private static final long serialVersionUID = 1L;
+
+  /** Username used for login. */
+  private String username;
+
+  /** Password (stored as-is; hashing not in scope for this project). */
+  private String password;
+
+  /** Email address of the user. */
+  private String email;
+
+  /**
+   * Default constructor.
+   */
+  public User() {
+<span class="fc" id="L32">    super();</span>
+<span class="fc" id="L33">  }</span>
+
+  /**
+   * Convenience constructor.
+   *
+   * @param username the login name
+   * @param password the secret password
+   * @param email    the email address
+   */
+  public User(String username, String password, String email) {
+<span class="fc" id="L43">    super();</span>
+<span class="fc" id="L44">    this.username = username;</span>
+<span class="fc" id="L45">    this.password = password;</span>
+<span class="fc" id="L46">    this.email = email;</span>
+<span class="fc" id="L47">  }</span>
+
+  /**
+   * Returns the username.
+   *
+   * @return username
+   */
+  public String getUsername() {
+<span class="fc" id="L55">    return username;</span>
+  }
+
+  /**
+   * Sets the username.
+   *
+   * @param username the login name
+   */
+  public void setUsername(String username) {
+<span class="fc" id="L64">    this.username = username;</span>
+<span class="fc" id="L65">  }</span>
+
+  /**
+   * Returns the password.
+   *
+   * @return password
+   */
+  public String getPassword() {
+<span class="fc" id="L73">    return password;</span>
+  }
+
+  /**
+   * Sets the password.
+   *
+   * @param password the secret password
+   */
+  public void setPassword(String password) {
+<span class="fc" id="L82">    this.password = password;</span>
+<span class="fc" id="L83">  }</span>
+
+  /**
+   * Returns the email address.
+   *
+   * @return email
+   */
+  public String getEmail() {
+<span class="fc" id="L91">    return email;</span>
+  }
+
+  /**
+   * Sets the email address.
+   *
+   * @param email the email address
+   */
+  public void setEmail(String email) {
+<span class="fc" id="L100">    this.email = email;</span>
+<span class="fc" id="L101">  }</span>
+
+  /**
+   * Returns a human-readable string representation.
+   *
+   * @return string representation
+   */
+  @Override
+  public String toString() {
+<span class="fc" id="L110">    return &quot;User{id=&quot; + getId() + &quot;, username='&quot; + username + &quot;', email='&quot; + email + &quot;'}&quot;;</span>
+  }
+
+  /**
+   * Checks equality based on username (case-insensitive).
+   *
+   * @param obj the object to compare
+   * @return true if same username
+   */
+  @Override
+  public boolean equals(Object obj) {
+<span class="fc bfc" id="L121" title="All 2 branches covered.">    if (!super.equals(obj)) {</span>
+<span class="fc" id="L122">      return false;</span>
+    }
+<span class="fc" id="L124">    User other = (User) obj;</span>
+<span class="fc bfc" id="L125" title="All 4 branches covered.">    return username != null &amp;&amp; username.equalsIgnoreCase(other.username);</span>
+  }
+
+  /**
+   * Returns hash code based on username.
+   *
+   * @return hash code
+   */
+  @Override
+  public int hashCode() {
+<span class="fc bfc" id="L135" title="All 2 branches covered.">    return username == null ? 0 : username.toLowerCase().hashCode();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
