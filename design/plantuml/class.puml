@@ -332,6 +332,51 @@ package "UI Layer" #FFEBEE {
         +show(): void
     }
 
+    class JobApplicationMenu {
+        -helper: ConsoleHelper
+        -service: JobApplicationService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+    }
+
+    class SkillMenu {
+        -helper: ConsoleHelper
+        -service: SkillService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+    }
+
+    class InterviewNoteMenu {
+        -helper: ConsoleHelper
+        -service: InterviewNoteService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+    }
+
+    class CareerMilestoneMenu {
+        -helper: ConsoleHelper
+        -service: CareerMilestoneService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+        +parseDate(dateStr: String): LocalDate
+    }
+
     class SettingsMenu {
         -helper: ConsoleHelper
         +show(): void
@@ -421,5 +466,22 @@ MainMenu --> SkillService
 MainMenu --> InterviewNoteService
 MainMenu --> CareerMilestoneService
 ConsoleHelper --> MenuNavigator : uses
+JobApplicationMenu --> ConsoleHelper
+JobApplicationMenu --> JobApplicationService
+JobApplicationMenu --> UserService
+SkillMenu --> ConsoleHelper
+SkillMenu --> SkillService
+SkillMenu --> UserService
+InterviewNoteMenu --> ConsoleHelper
+InterviewNoteMenu --> InterviewNoteService
+InterviewNoteMenu --> UserService
+CareerMilestoneMenu --> ConsoleHelper
+CareerMilestoneMenu --> CareerMilestoneService
+CareerMilestoneMenu --> UserService
+MainMenu --> JobApplicationMenu
+MainMenu --> SkillMenu
+MainMenu --> InterviewNoteMenu
+MainMenu --> CareerMilestoneMenu
+MainMenu --> SettingsMenu
 
 @enduml
