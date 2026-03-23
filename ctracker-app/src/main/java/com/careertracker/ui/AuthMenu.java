@@ -1,3 +1,7 @@
+/**
+ * @file AuthMenu.java
+ * @brief Console menu for user authentication: Login, Register, and Guest Mode.
+ */
 package com.careertracker.ui;
 
 import com.careertracker.service.ServiceException;

@@ -1,3 +1,7 @@
+/**
+ * @file ConsoleHelper.java
+ * @brief Console I/O utility wrapping Scanner and PrintStream for all menu I/O.
+ */
 package com.careertracker.ui;
 
 import java.io.PrintStream;

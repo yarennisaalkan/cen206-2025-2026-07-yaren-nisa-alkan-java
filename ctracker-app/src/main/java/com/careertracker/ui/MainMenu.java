@@ -1,3 +1,7 @@
+/**
+ * @file MainMenu.java
+ * @brief Top-level dashboard menu that composes all feature sub-menus.
+ */
 package com.careertracker.ui;
 
 import com.careertracker.model.User;

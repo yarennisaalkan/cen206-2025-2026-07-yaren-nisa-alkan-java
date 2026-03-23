@@ -15,6 +15,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `StandardCharsets.UTF_8` instead of the platform default encoding.
 - Generated and committed Doxygen documentation PDFs (`docs/doxygen-lib.pdf`,
   `docs/doxygen-test.pdf`) required by midterm submission rules.
+- Corrected `design/plantuml/class.puml`: `JobApplication` fields now match Java (`companyName`
+  instead of `company`; removed non-existent `salary`, `location`, `contactPerson`); `Skill`
+  fields corrected to `name`, `level`, `goal` (removed `targetLevel`, `progressPercentage`,
+  `notes`); `InterviewNote` fields corrected to `company`, `questions`, `notes`, `applicationId`
+  (removed `companyName`, `interviewDate`, `generalNotes`, `rating`); `CareerMilestone` removed
+  non-existent `milestoneType` field.
+- Corrected `design/plantuml/er.puml`: removed non-existent `full_name`/`role` from `User`;
+  renamed `company` → `company_name` in `JobApplication` and removed `salary`/`location`/
+  `contact_person`; `Skill` now shows `goal` instead of `target_level`/`progress_percentage`/
+  `notes`; `InterviewNote` now shows `company`/`questions`/`notes` instead of `company_name`/
+  `interview_date`/`general_notes`/`rating`; `CareerMilestone` removed non-existent `type`.
+- Corrected `design/umple/model.ump`: removed `MilestoneType` and `UserRole` enums; removed
+  non-existent fields (`fullName`, `role` from `User`; `salary`/`location`/`contactPerson` from
+  `JobApplication`; `targetLevel`/`progressPercentage`/`notes` from `Skill`; `companyName`/
+  `interviewDate`/`generalNotes`/`rating` from `InterviewNote`; `type` from `CareerMilestone`);
+  added correct fields to match actual Java implementation.
+- Regenerated `class.png` and `er.png` from corrected PUML sources.
+- Added JaCoCo 100% coverage gate to CI workflow (`ci.yml`) — build now fails if any instructions
+  are missed.
+- Fixed `release.yml` tag trigger pattern to include `midterm-v*` and `final-v*`; changed
+  permissions to `contents: write`; replaced deprecated `create-release@v1` and
+  `upload-release-asset@v1` actions with `softprops/action-gh-release@v2`; added packaging step
+  producing all 9 required `windows-*.tar.gz` release artifacts.
+- Added missing `@file`/`@brief` Doxygen tags to all `ctracker-app` UI source files to preserve
+  100% Coverxygen documentation coverage.
+- Updated `design/plantuml/usecase.puml` to include all CRUD use cases (Delete, Update) for every
+  module and all missing use cases (Logout, View Current Settings); regenerated `usecase.png`.
 
 ## [1.0.0] - 2026-03-27
 

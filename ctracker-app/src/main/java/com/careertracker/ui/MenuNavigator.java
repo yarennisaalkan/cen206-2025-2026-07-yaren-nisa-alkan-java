@@ -1,3 +1,7 @@
+/**
+ * @file MenuNavigator.java
+ * @brief Strategy interface for interactive console menu navigation (Strategy pattern).
+ */
 package com.careertracker.ui;
 
 /**

@@ -1,3 +1,7 @@
+/**
+ * @file JLineMenuNavigator.java
+ * @brief JLine3-backed MenuNavigator with arrow-key and Tab interactive navigation.
+ */
 package com.careertracker.ui;
 
 import java.io.IOException;

@@ -5,8 +5,6 @@ namespace application.models;
 
 // --- Enums ---
 enum SkillLevel { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT }
-enum MilestoneType { PROMOTION, CERTIFICATION, PROJECT_COMPLETED, AWARD, OTHER }
-enum UserRole { REGISTERED, GUEST }
 enum ApplicationStatus { PENDING, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED }
 
 // --- Base Class ---
@@ -22,9 +20,7 @@ class User {
   String username;
   String password;
   String email;
-  String fullName;
-  UserRole role;
-  
+
   1 -- * JobApplication owns;
   1 -- * Skill tracks;
   1 -- * InterviewNote writes;
@@ -34,13 +30,10 @@ class User {
 class JobApplication {
   isA BaseEntity;
   Integer userId;
-  String company;
+  String companyName;
   String position;
   Date applicationDate;
-  Double salary;
-  String location;
-  String contactPerson;
-  
+
   // State Machine for ApplicationStatus
   applicationStatus {
     PENDING {
@@ -65,19 +58,17 @@ class Skill {
   Integer userId;
   String name;
   SkillLevel level;
-  SkillLevel targetLevel;
-  Integer progressPercentage;
-  String notes;
+  String goal;
 }
 
 class InterviewNote {
   isA BaseEntity;
   Integer userId;
-  String companyName;
-  Date interviewDate;
-  String generalNotes;
-  Integer rating;
-  
+  String company;
+  String questions;
+  String notes;
+  Integer applicationId;
+
   * -- 1 JobApplication has;
 }
 
@@ -85,7 +76,6 @@ class CareerMilestone {
   isA BaseEntity;
   Integer userId;
   String title;
-  String description;
   Date milestoneDate;
-  MilestoneType type;
+  String description;
 }

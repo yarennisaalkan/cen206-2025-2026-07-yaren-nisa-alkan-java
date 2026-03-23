@@ -1,3 +1,7 @@
+/**
+ * @file SkillMenu.java
+ * @brief Console menu for managing professional skill development progress.
+ */
 package com.careertracker.ui;
 
 import com.careertracker.model.Skill;

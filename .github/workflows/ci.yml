@@ -43,6 +43,22 @@ jobs:
       - name: Generate JaCoCo Report
         run: mvn jacoco:report -pl lib
 
+      - name: Verify 100% JaCoCo Coverage
+        run: |
+          sudo apt-get install -y libxml2-utils
+          covered=$(xmllint --xpath "string(//counter[@type='INSTRUCTION']/@covered)" \
+            lib/target/site/jacoco/jacoco.xml)
+          missed=$(xmllint --xpath "string(//counter[@type='INSTRUCTION']/@missed)" \
+            lib/target/site/jacoco/jacoco.xml)
+          total=$((covered + missed))
+          pct=$(awk "BEGIN { printf \"%.2f\", ($covered / $total) * 100 }")
+          echo "JaCoCo instruction coverage: ${pct}% (${covered}/${total})"
+          if (( $(echo "$missed > 0" | bc -l) )); then
+            echo "ERROR: Coverage is not 100% — ${missed} instructions missed."
+            exit 1
+          fi
+          echo "Coverage is 100%."
+
       - name: Generate Doxygen Documentation
         run: doxygen Doxyfile-lib
 

@@ -1,3 +1,7 @@
+/**
+ * @file SettingsMenu.java
+ * @brief Console menu for runtime storage backend configuration (Strategy pattern).
+ */
 package com.careertracker.ui;
 
 import com.careertracker.config.StorageBackend;

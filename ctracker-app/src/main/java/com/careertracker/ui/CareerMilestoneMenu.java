@@ -1,3 +1,7 @@
+/**
+ * @file CareerMilestoneMenu.java
+ * @brief Console menu for managing career milestones (promotions, certifications, projects).
+ */
 package com.careertracker.ui;
 
 import com.careertracker.model.CareerMilestone;

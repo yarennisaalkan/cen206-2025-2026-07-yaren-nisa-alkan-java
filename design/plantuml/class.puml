@@ -148,23 +148,20 @@ package "Entity Layer" #E8F5E9 {
 
     class JobApplication {
         -{static} serialVersionUID: long
-        -company: String
+        -companyName: String
         -position: String
         -applicationDate: LocalDate
         -status: ApplicationStatus
-        -salary: double
-        -location: String
-        -contactPerson: String
-        +getCompany(): String
-        +setCompany(company: String): void
+        +getCompanyName(): String
+        +setCompanyName(companyName: String): void
         +getPosition(): String
         +setPosition(position: String): void
+        +getApplicationDate(): LocalDate
+        +setApplicationDate(d: LocalDate): void
         +getStatus(): ApplicationStatus
         +setStatus(s: ApplicationStatus): void
-        +getSalary(): double
-        +setSalary(salary: double): void
-        +getLocation(): String
-        +getContactPerson(): String
+        +equals(obj: Object): boolean
+        +hashCode(): int
         +toString(): String
     }
 
@@ -172,53 +169,50 @@ package "Entity Layer" #E8F5E9 {
         -{static} serialVersionUID: long
         -name: String
         -level: SkillLevel
-        -targetLevel: SkillLevel
-        -progressPercentage: int
-        -notes: String
+        -goal: String
         +getName(): String
         +setName(name: String): void
         +getLevel(): SkillLevel
         +setLevel(level: SkillLevel): void
-        +getTargetLevel(): SkillLevel
-        +setTargetLevel(t: SkillLevel): void
-        +getProgressPercentage(): int
-        +setProgressPercentage(pct: int): void
-        +getNotes(): String
-        +setNotes(notes: String): void
+        +getGoal(): String
+        +setGoal(goal: String): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
         +toString(): String
     }
 
     class InterviewNote {
         -{static} serialVersionUID: long
-        -companyName: String
-        -interviewDate: LocalDate
-        -generalNotes: String
-        -rating: int
-        +getCompanyName(): String
-        +setCompanyName(name: String): void
-        +getInterviewDate(): LocalDate
-        +setInterviewDate(d: LocalDate): void
-        +getGeneralNotes(): String
-        +setGeneralNotes(notes: String): void
-        +getRating(): int
-        +setRating(rating: int): void
+        -company: String
+        -questions: String
+        -notes: String
+        -applicationId: int
+        +getCompany(): String
+        +setCompany(company: String): void
+        +getQuestions(): String
+        +setQuestions(questions: String): void
+        +getNotes(): String
+        +setNotes(notes: String): void
+        +getApplicationId(): int
+        +setApplicationId(applicationId: int): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
         +toString(): String
     }
 
     class CareerMilestone {
         -{static} serialVersionUID: long
         -title: String
-        -description: String
         -milestoneDate: LocalDate
-        -milestoneType: String
+        -description: String
         +getTitle(): String
         +setTitle(title: String): void
-        +getDescription(): String
-        +setDescription(d: String): void
         +getMilestoneDate(): LocalDate
         +setMilestoneDate(d: LocalDate): void
-        +getMilestoneType(): String
-        +setMilestoneType(t: String): void
+        +getDescription(): String
+        +setDescription(d: String): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
         +toString(): String
     }
 }

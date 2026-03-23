@@ -1,3 +1,7 @@
+/**
+ * @file InterviewNoteMenu.java
+ * @brief Console menu for managing interview preparation notes.
+ */
 package com.careertracker.ui;
 
 import com.careertracker.model.InterviewNote;

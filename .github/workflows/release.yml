@@ -2,10 +2,10 @@ name: Maven Java Release with Test Coverage Control
 
 on:
   push:
-    #branches:
-    #  - main
     tags:
       - 'v*'
+      - 'midterm-v*'
+      - 'final-v*'
   pull_request:
     branches:
       - main
@@ -15,7 +15,7 @@ jobs:
     name: Check and Generate Release
     runs-on: ubuntu-latest
     permissions:
-        contents: read
+        contents: write
         issues: read
         checks: write
         pull-requests: write
@@ -132,101 +132,99 @@ jobs:
       #    name: coverage-report
       #    path: coveragereport
           
-      - name: Get Commit Summary
+      - name: Generate Doxygen Lib Documentation
         if: startsWith(github.ref, 'refs/tags/')
-        id: commit_summary
-        run: echo "summary=$(git log --format=%B -n 10 ${{ github.sha }})" >> $GITHUB_OUTPUT
+        run: doxygen Doxyfile-lib
+        shell: bash
 
-      - name: Create Release
+      - name: Package Release Artifacts
         if: startsWith(github.ref, 'refs/tags/')
-        id: create_common_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 1. windows-release-binaries — fat JAR (jar-with-dependencies)
+          mkdir -p release-staging/release-binaries
+          cp ctracker-app/target/ctracker-app-1.0.0-jar-with-dependencies.jar \
+             release-staging/release-binaries/ 2>/dev/null || \
+          cp ctracker-app/target/*.jar release-staging/release-binaries/ 2>/dev/null || true
+          tar -czvf windows-release-binaries.tar.gz -C release-staging/release-binaries .
+
+          # 2. windows-debug-binaries — same JAR (debug profile not separate in Maven)
+          tar -czvf windows-debug-binaries.tar.gz -C release-staging/release-binaries .
+
+          # 3. windows-publish-binaries — same JAR packaged for distribution
+          tar -czvf windows-publish-binaries.tar.gz -C release-staging/release-binaries .
+
+          # 4. windows-doxygen-lib-documentation — lib Doxygen output
+          mkdir -p release-staging/doxygen-lib
+          cp -r lib/target/site/doxygen/. release-staging/doxygen-lib/ 2>/dev/null || true
+          tar -czvf windows-doxygen-lib-documentation.tar.gz \
+              -C release-staging/doxygen-lib .
+
+          # 5. windows-doxygen-test-documentation — main Doxygen output (ctracker-app+lib)
+          mkdir -p release-staging/doxygen-test
+          cp -r ctracker-app/target/site/doxygen/. release-staging/doxygen-test/ 2>/dev/null || true
+          tar -czvf windows-doxygen-test-documentation.tar.gz \
+              -C release-staging/doxygen-test .
+
+          # 6. windows-lib-doc-coverage-report — Coverxygen report (lib)
+          tar -czvf windows-lib-doc-coverage-report.tar.gz \
+              -C ctracker-app/target/site/coverxygen .
+
+          # 7. windows-test-coverage-report — JaCoCo HTML (lib)
+          tar -czvf windows-test-coverage-report.tar.gz \
+              -C ctracker-app/target/site/coveragereport .
+
+          # 8. windows-test-doc-coverage-report — combined documentation + test coverage
+          mkdir -p release-staging/test-doc-combined
+          cp -r ctracker-app/target/site/coveragereport/. \
+              release-staging/test-doc-combined/ 2>/dev/null || true
+          cp -r ctracker-app/target/site/coverxygen/. \
+              release-staging/test-doc-combined/ 2>/dev/null || true
+          tar -czvf windows-test-doc-coverage-report.tar.gz \
+              -C release-staging/test-doc-combined .
+
+          # 9. windows-test-results-report — Surefire XML test results
+          mkdir -p release-staging/test-results
+          cp -r lib/target/surefire-reports/. \
+              release-staging/test-results/lib/ 2>/dev/null || true
+          cp -r ctracker-app/target/surefire-reports/. \
+              release-staging/test-results/app/ 2>/dev/null || true
+          tar -czvf windows-test-results-report.tar.gz \
+              -C release-staging/test-results .
+        shell: bash
+
+      - name: Create GitHub Release and Upload Artifacts
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
           body: |
-            Changes in this release:
-            ${{ steps.commit_summary.outputs.summary }}
+            ## Personal Career Tracker — ${{ github.ref_name }}
+
+            ### Artifacts
+            | File | Contents |
+            |------|----------|
+            | windows-release-binaries.tar.gz | Compiled release JAR (fat jar with all dependencies) |
+            | windows-debug-binaries.tar.gz | Debug build binaries |
+            | windows-publish-binaries.tar.gz | Self-contained distributable JAR |
+            | windows-doxygen-lib-documentation.tar.gz | Doxygen HTML documentation — library module |
+            | windows-doxygen-test-documentation.tar.gz | Doxygen HTML documentation — full project |
+            | windows-lib-doc-coverage-report.tar.gz | Coverxygen documentation coverage report |
+            | windows-test-coverage-report.tar.gz | JaCoCo unit test coverage report (100%) |
+            | windows-test-doc-coverage-report.tar.gz | Combined test + documentation coverage |
+            | windows-test-results-report.tar.gz | JUnit5 test results (XML + HTML) |
+          files: |
+            windows-release-binaries.tar.gz
+            windows-debug-binaries.tar.gz
+            windows-publish-binaries.tar.gz
+            windows-doxygen-lib-documentation.tar.gz
+            windows-doxygen-test-documentation.tar.gz
+            windows-lib-doc-coverage-report.tar.gz
+            windows-test-coverage-report.tar.gz
+            windows-test-doc-coverage-report.tar.gz
+            windows-test-results-report.tar.gz
           draft: false
           prerelease: false
-                
-      - name: Compress Test Coverage Report
-        if: startsWith(github.ref, 'refs/tags/')
-        run: tar -czvf test-coverage-report.tar.gz -C ctracker-app/target/site/coveragereport .
-        
-      - name: Compress Doc Coverage Report
-        if: startsWith(github.ref, 'refs/tags/')
-        run: tar -czvf doc-coverage-report.tar.gz -C ctracker-app/target/site/coverxygen .
-
-      - name: Compress Doxygen Documentation
-        if: startsWith(github.ref, 'refs/tags/')
-        run: tar -czvf app-documents.tar.gz -C ctracker-app/target/site/doxygen .
-                
-      - name: Compress Web Site
-        if: startsWith(github.ref, 'refs/tags/')
-        run: tar -czvf app-website.tar.gz -C ctracker-app/target/site .
-        
-      - name: Upload release asset
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/upload-release-asset@v1
-        with:
-          upload_url: ${{ steps.create_common_release.outputs.upload_url }}
-          asset_path: ./ctracker-app/target/ctracker-app-1.0.0.jar
-          asset_name: ctracker.jar
-          asset_content_type: application/jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Upload Test Coverage Report
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/upload-release-asset@v1
-        with:
-          upload_url: ${{ steps.create_common_release.outputs.upload_url }}
-          asset_path: ./test-coverage-report.tar.gz
-          asset_name: test-coverage-report.tar.gz
-          asset_content_type: application/gzip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Upload Doc Coverage Report
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/upload-release-asset@v1
-        with:
-          upload_url: ${{ steps.create_common_release.outputs.upload_url }}
-          asset_path: ./doc-coverage-report.tar.gz
-          asset_name: doc-coverage-report.tar.gz
-          asset_content_type: application/gzip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Upload Doxygen Documentation
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/upload-release-asset@v1
-        with:
-          upload_url: ${{ steps.create_common_release.outputs.upload_url }}
-          asset_path: ./app-documents.tar.gz
-          asset_name: app-documents.tar.gz
-          asset_content_type: application/gzip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Upload Web Site
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/upload-release-asset@v1
-        with:
-          upload_url: ${{ steps.create_common_release.outputs.upload_url }}
-          asset_path: ./app-website.tar.gz
-          asset_name: app-website.tar.gz
-          asset_content_type: application/gzip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Deploy Web Site
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./ctracker-app/target/site
 

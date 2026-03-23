@@ -1,3 +1,7 @@
+/**
+ * @file JobApplicationMenu.java
+ * @brief Console menu for managing job applications (CRUD and status updates).
+ */
 package com.careertracker.ui;
 
 import com.careertracker.model.ApplicationStatus;
