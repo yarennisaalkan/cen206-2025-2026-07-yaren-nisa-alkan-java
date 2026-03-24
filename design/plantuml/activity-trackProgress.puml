@@ -23,14 +23,13 @@ if (Has existing skills?) then (yes)
     if (Is valid percentage?) then (yes)
         :Update Skill Object;
         
-        if (Progress == 100%) then (yes)
+        if (Is higher level available?) then (yes)
             :Upgrade Skill Level;
             note right
-                e.g., INTERMEDIATE -> ADVANCED
+                BEGINNER -> INTERMEDIATE -> EXPERT
             end note
-            :Reset Progress to 0%;
         else (no)
-            ' Just update percentage
+            ' Already at EXPERT level
         endif
         
         :Save Updated Skill to Repository;

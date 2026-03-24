@@ -1,3 +1,7 @@
+/**
+ * @file App.java
+ * @brief Application entry point for the Personal Career Tracker console application.
+ */
 package com.careertracker;
 
 import com.careertracker.config.StorageConfig;

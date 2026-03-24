@@ -4,7 +4,7 @@
 namespace application.models;
 
 // --- Enums ---
-enum SkillLevel { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT }
+enum SkillLevel { BEGINNER, INTERMEDIATE, EXPERT }
 enum ApplicationStatus { PENDING, INTERVIEW_SCHEDULED, ACCEPTED, REJECTED }
 
 // --- Base Class ---

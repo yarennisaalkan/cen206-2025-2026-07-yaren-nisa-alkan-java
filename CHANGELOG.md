@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Removed non-existent `ADVANCED` value from `SkillLevel` enum in `class.puml`, `model.ump`, and
+  `activity-trackProgress.puml`; Java source only defines BEGINNER / INTERMEDIATE / EXPERT.
+- Fixed `ConsoleHelper` section in `class.puml`: removed non-existent `readInt` method; corrected
+  `showMenu` signature (added `min` and `max` params); added missing public methods
+  (`printHeader`, `printSeparator`, `printSuccess`, `printInfo`, `readNonEmpty`, `readChoice`,
+  `readPositiveInt`, `getScanner`, `getOut`, `getNavigator`); corrected field visibility to `+`
+  for public ANSI constants.
+- Fixed `StorageConfig` section in `class.puml`: renamed `PROPERTIES_FILE` → `propertiesPath`
+  (matches Java field name); added missing `getPropertiesPath()` and `setPropertiesPath()` methods.
+- Corrected `UserService` in `class.puml`: removed non-existent `isLoggedIn()` method; added
+  missing `findById(id: int): User`.
+- Corrected `App` method visibility in `class.puml`: `run`, `buildNavigator`, and
+  `closeTerminalQuietly` are package-private (`~`), not public (`+`).
+- Added missing `@file App.java` Doxygen file-level comment to `App.java` for 100% Coverxygen
+  coverage consistency.
+- Regenerated `class.png` and `activity-trackProgress.png` from corrected PUML sources.
+
+
 - Enabled SpotBugs static analysis (was skipped); added `spotbugs-exclude.xml` with justified
   suppressions for DI-pattern false positives (EI_EXPOSE_REP/EI_EXPOSE_REP2, CT_CONSTRUCTOR_THROW)
   and `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE` in BinaryRepository; 0 bugs reported.

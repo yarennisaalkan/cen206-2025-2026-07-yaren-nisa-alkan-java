@@ -24,7 +24,6 @@ package "Enums" #FFF3E0 {
     enum SkillLevel {
         BEGINNER
         INTERMEDIATE
-        ADVANCED
         EXPERT
     }
 
@@ -41,9 +40,12 @@ package "Enums" #FFF3E0 {
 package "Config Layer" #FFF8E1 {
 
     class StorageConfig {
-        -{static} PROPERTIES_FILE: String
+        -{static} propertiesPath: String
+        -{static} activeBackend: StorageBackend
         +{static} getActiveBackend(): StorageBackend
         +{static} setActiveBackend(b: StorageBackend): void
+        +{static} getPropertiesPath(): String
+        +{static} setPropertiesPath(path: String): void
         -{static} load(): void
         -{static} save(): void
     }
@@ -230,7 +232,7 @@ package "Service Layer" #F3E5F5 {
         +loginAsGuest(): User
         +logout(): void
         +getCurrentUser(): User
-        +isLoggedIn(): boolean
+        +findById(id: int): User
         +findAll(): List<User>
     }
 
@@ -286,19 +288,27 @@ package "UI Layer" #FFEBEE {
     }
 
     class ConsoleHelper {
-        -{static} BOLD: String
-        -{static} CYAN: String
-        -{static} GREEN: String
-        -{static} RESET: String
+        +{static} BOLD: String
+        +{static} CYAN: String
+        +{static} GREEN: String
+        +{static} YELLOW: String
+        +{static} RED: String
+        +{static} RESET: String
         -scanner: Scanner
         -out: PrintStream
         -navigator: MenuNavigator
         +println(msg: String): void
         +print(msg: String): void
         +readLine(prompt: String): String
-        +readInt(prompt: String): int
-        +printError(msg: String): void
-        +showMenu(title: String, options: String[]): int
+        +readNonEmpty(prompt: String): String
+        +readChoice(prompt: String, min: int, max: int): int
+        +readPositiveInt(prompt: String): int
+        +printHeader(title: String): void
+        +printSeparator(): void
+        +printSuccess(message: String): void
+        +printError(message: String): void
+        +printInfo(message: String): void
+        +showMenu(title: String, min: int, max: int, options: String...): int
     }
 
     class JLineMenuNavigator {
@@ -384,9 +394,9 @@ package "UI Layer" #FFEBEE {
 
     class App {
         +{static} main(args: String[]): void
-        +{static} run(helper: ConsoleHelper, in: InputStream, out: PrintStream): void
-        +{static} buildNavigator(terminal: Terminal, out: PrintStream): MenuNavigator
-        +{static} closeTerminalQuietly(terminal: Terminal): void
+        ~{static} run(helper: ConsoleHelper, in: InputStream, out: PrintStream): void
+        ~{static} buildNavigator(terminal: Terminal, out: PrintStream): MenuNavigator
+        ~{static} closeTerminalQuietly(terminal: Terminal): void
     }
 }
 
