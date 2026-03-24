@@ -17,6 +17,7 @@ entity "User" as User {
   * password : VARCHAR(255)
   * email : VARCHAR(100)
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "JobApplication" as JobApplication {
@@ -28,6 +29,7 @@ entity "JobApplication" as JobApplication {
     application_date : DATE
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "Skill" as Skill {
@@ -38,6 +40,7 @@ entity "Skill" as Skill {
     goal : TEXT
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "InterviewNote" as InterviewNote {
@@ -49,6 +52,7 @@ entity "InterviewNote" as InterviewNote {
     notes : TEXT
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "CareerMilestone" as CareerMilestone {
@@ -59,6 +63,7 @@ entity "CareerMilestone" as CareerMilestone {
     description : TEXT
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 ' Relationships (One-to-Many)

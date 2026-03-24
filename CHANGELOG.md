@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Synced `design/umple/model.ump` with Java implementation: added `updatedAt` and `userId` to
+  `BaseEntity` (matching `BaseEntity.java`); removed duplicate `userId` fields from `JobApplication`,
+  `Skill`, `InterviewNote`, and `CareerMilestone` subclasses.
+- Added `updated_at : DATETIME` column to all entities in `design/plantuml/er.puml` to match
+  `BaseEntity.updatedAt`; regenerated `er.png`.
 - Removed non-existent `ADVANCED` value from `SkillLevel` enum in `class.puml`, `model.ump`, and
   `activity-trackProgress.puml`; Java source only defines BEGINNER / INTERMEDIATE / EXPERT.
 - Fixed `ConsoleHelper` section in `class.puml`: removed non-existent `readInt` method; corrected
