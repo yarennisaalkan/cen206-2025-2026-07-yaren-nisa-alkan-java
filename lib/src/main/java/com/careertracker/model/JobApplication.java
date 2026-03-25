@@ -9,7 +9,7 @@ import java.time.LocalDate;
 /**
  * Represents a job application submitted by the user.
  *
- * @author Yaren Nisa ALKAN
+ * @author Yaren Nisa ALKAN, Sudenaz ORHAN
  * @version 1.0.0
  */
 public class JobApplication extends BaseEntity {

@@ -36,6 +36,7 @@ It supports three swappable storage backends via the `IRepository<T>` pattern an
 
 ### Contributions
 
+* **Sudenaz ORHAN**: Implemented Job Application tracking features and added Doxygen documentation.
 * **Dilruba TAN**: Implemented Skill development features and added Doxygen documentation.
 
 ## Releases
