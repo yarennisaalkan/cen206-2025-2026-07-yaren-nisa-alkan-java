@@ -120,7 +120,7 @@ public class MySqlRepository<T extends BaseEntity> implements IRepository<T> {
           entity.setId(rs.getInt(1));
         }
       }
-    } catch (SQLException e) {
+    } catch (SQLException | IllegalAccessException e) {
       throw new RepositoryException("MySQL save failed for " + tableName, e);
     }
   }
@@ -192,7 +192,7 @@ public class MySqlRepository<T extends BaseEntity> implements IRepository<T> {
       if (rows == 0) {
         throw new RepositoryException("Entity not found for update: id=" + entity.getId());
       }
-    } catch (SQLException e) {
+    } catch (SQLException | IllegalAccessException e) {
       throw new RepositoryException("MySQL update failed for id=" + entity.getId(), e);
     }
   }
@@ -223,8 +223,9 @@ public class MySqlRepository<T extends BaseEntity> implements IRepository<T> {
    *
    * @param entity the entity to serialize
    * @return serialized string
+   * @throws IllegalAccessException if reflection access fails
    */
-  private String serializeToText(T entity) {
+  private String serializeToText(T entity) throws IllegalAccessException {
     StringBuilder sb = new StringBuilder();
     for (Class<?> cls = entityClass; cls != null; cls = cls.getSuperclass()) {
       for (Field field : cls.getDeclaredFields()) {
@@ -232,12 +233,8 @@ public class MySqlRepository<T extends BaseEntity> implements IRepository<T> {
           continue;
         }
         field.setAccessible(true);
-        try {
-          Object val = field.get(entity);
-          sb.append(field.getName()).append("=").append(val).append(";");
-        } catch (IllegalAccessException e) {
-          LOGGER.warn("Cannot access field: {}", field.getName());
-        }
+        Object val = field.get(entity);
+        sb.append(field.getName()).append("=").append(val).append(";");
       }
     }
     return sb.toString();

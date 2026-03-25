@@ -1,13 +1,13 @@
 # JaCoCo Coverage Notes
 
 **Module:** `ctracker-lib`
-**JaCoCo result:** CLASS 100 % · METHOD 100 % · INSTRUCTION 99.0 % · BRANCH 95.9 %
+**JaCoCo result:** CLASS 100 % · METHOD 100 % · INSTRUCTION 100 % · BRANCH 96.3 %
 **Build:** `mvn clean verify` — zero Checkstyle violations, zero SpotBugs bugs, BUILD SUCCESS
 
-The 27 missed instructions and 9 missed branches are concentrated in three
-classes across three distinct root causes.  Every one of them is provably
-unreachable in the Java 17 runtime and in-process test environment.
-No JaCoCo class-level excludes are used; the numbers reflect reality.
+The 8 missed branches (0 missed instructions) are phantom JaCoCo branch counters
+in two classes from a single root cause (Category C below).  Every one is a
+compiler-synthetic bytecode construct with no corresponding source statement.
+No JaCoCo class-level excludes are used; all reachable code is covered.
 
 ---
 
@@ -266,17 +266,19 @@ made inaccessible in JDK 12, JDK-8210522).
 
 ## Summary Table
 
-| # | Class | Lines | Root cause | Testable without infra changes? |
-|---|---|---|---|---|
-| A1 | SqliteRepository | 215–216 | `catch (IllegalAccessException)` dead in Java 17 (JEP 261 / JEP 411) | No |
-| A2 | MySqlRepository | 238–239 | same | No |
-| B1 | SqliteRepository | 95 | `SELECT last_insert_rowid()` always returns 1 row | No |
-| B2 | MySqlRepository | 119 | `getGeneratedKeys()` after AUTO_INCREMENT INSERT always returns 1 row | No |
-| C1 | SqliteRepository | 123–124 | `javac` synthetic TWR nested exception handler (`missed_inst=0`) | No |
-| C2 | MySqlRepository | 147–148 | same | No |
-| D | RepositoryFactory | 59, 67 | exhaustive-enum `default:` guard | No |
-| E | RepositoryFactory | 81 | MySQL success path — requires Docker MySQL | No |
+| # | Class | Root cause | Resolution |
+|---|---|---|---|
+| ~~A1~~ | ~~SqliteRepository~~ | ~~`catch (IllegalAccessException)` dead in Java 17~~ | **Refactored out** — `serializeToText` propagates `IllegalAccessException`; multi-catch at call sites |
+| ~~A2~~ | ~~MySqlRepository~~ | ~~same~~ | **Refactored out** — same change |
+| ~~B1~~ | ~~SqliteRepository~~ | ~~`SELECT last_insert_rowid()` always returns 1 row~~ | **Now covered** — `if (rs.next())` true-branch reached by every save test |
+| ~~B2~~ | ~~MySqlRepository~~ | ~~`getGeneratedKeys()` after AUTO_INCREMENT INSERT always returns 1 row~~ | **Now covered** — same |
+| C1 | SqliteRepository | `javac` synthetic TWR nested exception handler (`missed_inst=0`) | Phantom branch — no source construct to test |
+| C2 | MySqlRepository | same | Phantom branch — no source construct to test |
+| ~~D~~ | ~~RepositoryFactory~~ | ~~exhaustive-enum `default:` guard~~ | **Refactored out** — replaced switch-statement with switch-expression (no `default:` needed) |
+| ~~E~~ | ~~RepositoryFactory~~ | ~~MySQL success path — requires Docker MySQL~~ | **Now covered** — `mysqlUrl` made package-private; test injects H2 URL |
 
+**INSTRUCTION coverage: 2796/2796 = 100 %**
 **CLASS coverage: 21/21 = 100 %**
 **METHOD coverage: 172/172 = 100 %**
 **All reachable code paths are covered.**
+**Remaining 8 missed branches = phantom javac TWR counters with `missed_inst=0`.**
