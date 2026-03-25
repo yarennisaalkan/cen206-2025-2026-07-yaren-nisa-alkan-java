@@ -2,8 +2,8 @@
 
 # Personal Career Tracker (CEN206 Term Project)
 
-[![CI](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/ci.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/ci.yml)
-[![Release](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/release.yml)
+[![CI](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/ci.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/ci.yml)
+[![Release](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/release.yml)
 
 ## Overview
 
@@ -20,7 +20,7 @@ Personal Career Tracker is a Java console application for managing job applicati
 
 ## Releases
 
-- [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/releases/latest)
+- [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/releases/latest)
 
 ## Test Coverage
 
@@ -80,7 +80,7 @@ cen206-hw-yaren-nisa-alkan-java/
 
 ```bash
 # Clone
-git clone https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java.git
+git clone https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java.git
 cd cen206-hw-yaren-nisa-alkan-java
 
 # Build and test
