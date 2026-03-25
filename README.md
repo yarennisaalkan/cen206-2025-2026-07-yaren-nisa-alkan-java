@@ -36,8 +36,10 @@ It supports three swappable storage backends via the `IRepository<T>` pattern an
 
 ### Contributions
 
-* **Sudenaz ORHAN**: Implemented Job Application tracking features and added Doxygen documentation.
-* **Dilruba TAN**: Implemented Skill development features and added Doxygen documentation.
+* **Yaren Nisa ALKAN**: Core architecture (IRepository, BaseEntity), Storage implementations (Binary, SQLite, MySQL), App entry-point, and MainMenu structure.
+* **Sudenaz ORHAN**: JobApplication and Skill CRUD operations & console menus, Console Keyboard Navigation, JUnit5 Tests, UI/UX Designs (Figma, Draw.io, ProjectLibre), JobApplication Swing Screens, and CI/CD pipelines.
+* **Ahmet Eren YUKSEL**: User and Auth (Login/Register) operations, JUnit5 Tests, UML Diagrams (PlantUML), User/Auth Swing screens, and Docker configuration.
+* **Dilruba TAN**: InterviewNote and Milestone CRUD operations & console menus, Settings Menu (Runtime Backend Switching), JUnit5 Tests, and Skill & InterviewNote Swing Screens.
 
 ## Releases
 
