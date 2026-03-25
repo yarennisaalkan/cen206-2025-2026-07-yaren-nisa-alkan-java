@@ -1004,6 +1004,9 @@ lib/storage.properties
 # Claude Code personal settings
 .claude/
 
+# Release artifacts (tar.gz added to GitHub Release, not committed)
+release/
+
 # Site generated files
 app/src/site/markdown/readme.md
 app/src/site/resources/
