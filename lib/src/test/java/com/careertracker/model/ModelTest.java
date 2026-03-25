@@ -280,6 +280,17 @@ class ModelTest {
     assertEquals(date, j.getApplicationDate());
   }
 
+  /**
+   * Tests setApplicationPlatform and getApplicationPlatform update and return the field.
+   */
+  @Test
+  void jobApplication_setApplicationPlatform_getApplicationPlatform() {
+    JobApplication j = new JobApplication();
+    j.setApplicationPlatform("LinkedIn");
+    assertEquals("LinkedIn", j.getApplicationPlatform());
+    assertTrue(j.toString().contains("LinkedIn"));
+  }
+
   // -------------------------------------------------------------------------
   // Skill
   // -------------------------------------------------------------------------
@@ -348,6 +359,17 @@ class ModelTest {
     assertEquals("Tell me about yourself?", n.getQuestions());
     assertEquals("Be concise", n.getNotes());
     assertEquals(3, n.getApplicationId());
+  }
+
+  /**
+   * Tests setInterviewType and getInterviewType update and return the field.
+   */
+  @Test
+  void interviewNote_setInterviewType_getInterviewType() {
+    InterviewNote n = new InterviewNote();
+    n.setInterviewType("Technical");
+    assertEquals("Technical", n.getInterviewType());
+    assertTrue(n.toString().contains("Technical"));
   }
 
   // -------------------------------------------------------------------------

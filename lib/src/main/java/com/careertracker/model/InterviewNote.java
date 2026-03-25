@@ -28,6 +28,9 @@ public class InterviewNote extends BaseEntity {
   /** Id of the associated job application. */
   private int applicationId;
 
+  /** Type of the interview (e.g., Technical, HR). */
+  private String interviewType;
+
   /**
    * Default constructor.
    */
@@ -127,13 +130,33 @@ public class InterviewNote extends BaseEntity {
   }
 
   /**
+   * Returns the interview type.
+   *
+   * @return interviewType
+   */
+  public String getInterviewType() {
+    return interviewType;
+  }
+
+  /**
+   * Sets the interview type.
+   *
+   * @param interviewType the interview type
+   */
+  public void setInterviewType(String interviewType) {
+    this.interviewType = interviewType;
+  }
+
+  /**
    * Returns string representation.
    *
    * @return string representation
    */
   @Override
   public String toString() {
-    return "InterviewNote{id=" + getId() + ", company='" + company + "'}";
+    return "InterviewNote{id=" + getId() 
+        + ", company='" + company 
+        + "', type='" + interviewType + "'}";
   }
 
   /**
