@@ -121,6 +121,19 @@
                 <inherited>false</inherited>
                 <executions>
                     <execution>
+                        <id>doxygen-app-mkdir</id>
+                        <phase>verify</phase>
+                        <goals><goal>exec</goal></goals>
+                        <configuration>
+                            <executable>cmd</executable>
+                            <arguments>
+                                <argument>/c</argument>
+                                <argument>mkdir ctracker-app\target\site\doxygen 2>nul &amp; exit 0</argument>
+                            </arguments>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>doxygen-generate-app</id>
                         <phase>verify</phase>
                         <goals><goal>exec</goal></goals>

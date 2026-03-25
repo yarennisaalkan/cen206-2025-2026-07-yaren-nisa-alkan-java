@@ -3,11 +3,14 @@ package com.careertracker;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.careertracker.ui.MenuNavigator;
+import com.careertracker.ui.RawInputMenuNavigator;
+import org.jline.terminal.Attributes;
 import org.jline.utils.NonBlockingReader;
 
 import com.careertracker.model.BaseEntity;
@@ -55,13 +58,18 @@ class AppTest {
   /** Saved terminal factory so tests can restore it after injection. */
   private App.TerminalFactory originalTerminalFactory;
 
+  /** Saved raw-nav factory so tests can restore it after injection. */
+  private App.RawNavFactory originalRawNavFactory;
+
   /**
-   * Saves the active repo factory, terminal factory, and standard streams before each test.
+   * Saves the active repo factory, terminal factory, raw-nav factory,
+   * and standard streams before each test.
    */
   @BeforeEach
   void saveFactory() {
     originalFactory = App.repoFactory;
     originalTerminalFactory = App.terminalFactory;
+    originalRawNavFactory = App.rawNavFactory;
     originalIn = System.in;
     originalOut = System.out;
   }
@@ -73,6 +81,7 @@ class AppTest {
   void restoreFactory() {
     App.repoFactory = originalFactory;
     App.terminalFactory = originalTerminalFactory;
+    App.rawNavFactory = originalRawNavFactory;
     System.setIn(originalIn);
     System.setOut(originalOut);
   }
@@ -197,24 +206,40 @@ class AppTest {
   }
 
   /**
-   * Tests {@code buildNavigator} with a real terminal returns a
+   * Tests {@code buildNavigator} with a non-dumb terminal returns a
    * {@link com.careertracker.ui.JLineMenuNavigator}.
-   * Covers the {@code terminal != null} true branch.
+   * Covers the {@code terminal != null && !isDumb} true branch.
    */
   @Test
-  void buildNavigator_withTerminal_returnsJLineNavigator() throws IOException {
-    // PipedInputStream with open write end: background reader blocks (not spins)
-    // so terminal.close() → PipedInputStream.close() unblocks it quickly.
-    PipedOutputStream pos = new PipedOutputStream();
-    PipedInputStream pis = new PipedInputStream(pos);
-    Terminal terminal = TerminalBuilder.builder()
-        .dumb(true)
-        .streams(pis, new ByteArrayOutputStream())
-        .build();
-    MenuNavigator nav = App.buildNavigator(terminal, System.out);
+  void buildNavigator_withTerminal_returnsJLineNavigator() {
+    Terminal mockTerminal = mock(Terminal.class);
+    when(mockTerminal.getType()).thenReturn("xterm-256color");
+    MenuNavigator nav = App.buildNavigator(mockTerminal, System.out);
     assertTrue(nav instanceof com.careertracker.ui.JLineMenuNavigator);
-    pos.close(); // unblock the background reader before closing terminal
-    App.closeTerminalQuietly(terminal);
+  }
+
+  /**
+   * Tests {@code buildNavigator} with a {@link Terminal#TYPE_DUMB} terminal
+   * returns {@code null}, triggering the numbered-menu fallback.
+   * Covers the {@code Terminal.TYPE_DUMB} branch in {@code buildNavigator}.
+   */
+  @Test
+  void buildNavigator_withDumbTerminal_returnsNull() {
+    Terminal mockTerminal = mock(Terminal.class);
+    when(mockTerminal.getType()).thenReturn(Terminal.TYPE_DUMB);
+    assertNull(App.buildNavigator(mockTerminal, System.out));
+  }
+
+  /**
+   * Tests {@code buildNavigator} with a {@link Terminal#TYPE_DUMB_COLOR}
+   * terminal returns {@code null}.
+   * Covers the {@code Terminal.TYPE_DUMB_COLOR} branch in {@code buildNavigator}.
+   */
+  @Test
+  void buildNavigator_withDumbColorTerminal_returnsNull() {
+    Terminal mockTerminal = mock(Terminal.class);
+    when(mockTerminal.getType()).thenReturn(Terminal.TYPE_DUMB_COLOR);
+    assertNull(App.buildNavigator(mockTerminal, System.out));
   }
 
   // ── closeTerminalQuietly() ──────────────────────────────────────────────────
@@ -256,10 +281,28 @@ class AppTest {
   }
 
   /**
+   * Executes the default {@code rawNavFactory} lambda to cover its body.
+   *
+   * <p>On non-Windows or piped CI the factory throws {@link IOException}.
+   * On a real Windows console it returns a navigator.  Either outcome
+   * exercises the lambda body.</p>
+   */
+  @Test
+  void rawNavFactory_default_lambdaIsCallable() {
+    try {
+      MenuNavigator nav = App.rawNavFactory.create(System.in, System.out);
+      assertNotNull(nav);
+    } catch (IOException e) {
+      assertNotNull(e.getMessage()); // expected in headless / non-Windows environments
+    }
+  }
+
+  /**
    * Executes the default {@code terminalFactory} lambda to cover its body.
    *
-   * <p>In headless CI the builder throws {@link IOException} (caught below).
-   * In a real terminal it creates and immediately closes a terminal.</p>
+   * <p>In headless CI the builder may throw {@link IOException} or return a
+   * dumb terminal.  Both outcomes are handled — the important thing is that
+   * the lambda body (and all its instructions) is executed.</p>
    */
   @Test
   void terminalFactory_default_lambdaIsCallable() {
@@ -272,22 +315,92 @@ class AppTest {
   }
 
   /**
+   * Tests that {@code main()} falls back to numbered menus when the terminal
+   * factory throws {@link IllegalStateException} (e.g. a JLine3 provider
+   * failure surfacing as an unchecked exception).
+   * Covers the {@code catch (IOException | IllegalStateException e)} branch.
+   */
+  @Test
+  void main_illegalStateTerminal_fallsBackToNumberedMenus() {
+    App.terminalFactory = () -> { throw new IllegalStateException("no terminal"); };
+    System.setIn(new ByteArrayInputStream("4\n".getBytes()));
+    ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(capturedOut));
+    App.main(new String[0]);
+    assertTrue(capturedOut.toString().contains("Goodbye"));
+  }
+
+  /**
    * Exercises the {@code main()} success path where terminal creation succeeds.
    *
-   * <p>A mock terminal whose reader immediately returns an up-arrow + Enter
-   * sequence selects the last AuthMenu option (Exit), so the run loop exits
+   * <p>A mock terminal whose reader returns an up-arrow sequence followed by
+   * Enter selects the last AuthMenu option (Exit), so the run loop exits
    * without needing any Scanner input.</p>
+   *
+   * <p>The ESC-sequence continuation bytes (CSI '[' and 'A') are returned by
+   * {@link NonBlockingReader#read(long)} — the timed overload used by
+   * {@code safeReadTimed} — while {@link NonBlockingReader#read()} supplies
+   * the leading ESC and the final Enter.</p>
    */
   @Test
   void main_withMockTerminal_exercisesSuccessPath() throws IOException {
     Terminal mockTerminal = mock(Terminal.class);
     NonBlockingReader mockReader = mock(NonBlockingReader.class);
     when(mockTerminal.reader()).thenReturn(mockReader);
-    // Up-arrow from option 1 wraps to last option (Exit = option 4), then Enter
-    when(mockReader.read()).thenReturn(27, 91, 65, 13, -1);
+    when(mockTerminal.getType()).thenReturn("xterm-256color");
+    when(mockTerminal.enterRawMode()).thenReturn(new Attributes());
+    // safeRead() reads ESC (27) then Enter (13); safeReadTimed() reads
+    // '[' (91) and 'A' (65 = KEY_UP) for the CSI continuation bytes.
+    when(mockReader.read()).thenReturn(27, 13, -1);
+    when(mockReader.read(anyLong())).thenReturn(91, 65);
 
     App.terminalFactory = () -> mockTerminal;
     System.setIn(new ByteArrayInputStream("".getBytes()));
+    ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(capturedOut));
+    App.main(new String[0]);
+    assertTrue(capturedOut.toString().contains("Goodbye"));
+  }
+
+  // ── buildRawNavigator() ─────────────────────────────────────────────────────
+
+  /**
+   * Tests {@code buildRawNavigator} returns a non-null navigator when the
+   * injected factory succeeds.
+   * Covers the {@code return rawNavFactory.create(in, out)} success branch.
+   */
+  @Test
+  void buildRawNavigator_factorySucceeds_returnsNavigator() {
+    MenuNavigator mockNav = mock(MenuNavigator.class);
+    App.rawNavFactory = (in, out) -> mockNav;
+    MenuNavigator result = App.buildRawNavigator(System.in, System.out);
+    assertTrue(result == mockNav);
+  }
+
+  /**
+   * Tests {@code buildRawNavigator} returns {@code null} when the factory
+   * throws {@link IOException}.
+   * Covers the {@code catch (IOException e)} branch in {@code buildRawNavigator}.
+   */
+  @Test
+  void buildRawNavigator_factoryThrows_returnsNull() {
+    App.rawNavFactory = (in, out) -> { throw new IOException("no console"); };
+    assertNull(App.buildRawNavigator(System.in, System.out));
+  }
+
+  /**
+   * Tests that {@code main()} invokes {@code buildRawNavigator} as a fallback
+   * when JLine3 produces a dumb terminal.
+   * Covers the {@code if (navigator == null) navigator = buildRawNavigator(...)} branch.
+   */
+  @Test
+  void main_dumbTerminal_triesRawNavigatorFallback() {
+    Terminal mockTerminal = mock(Terminal.class);
+    when(mockTerminal.getType()).thenReturn(Terminal.TYPE_DUMB);
+    App.terminalFactory = () -> mockTerminal;
+    // rawNavFactory throws so numbered-menu fallback is used; run() must still complete.
+    App.rawNavFactory = (in, out) -> { throw new IOException("no console in test"); };
+    System.setIn(new ByteArrayInputStream("4\n".getBytes()));
     ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
     System.setOut(new PrintStream(capturedOut));
     App.main(new String[0]);

@@ -2,12 +2,16 @@ package com.careertracker.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+import org.jline.terminal.Attributes;
 import org.jline.terminal.Terminal;
 import org.jline.utils.NonBlockingReader;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,24 +57,63 @@ class JLineMenuNavigatorTest {
     terminal = mock(Terminal.class);
     reader = mock(NonBlockingReader.class);
     when(terminal.reader()).thenReturn(reader);
+    when(terminal.enterRawMode()).thenReturn(new Attributes());
   }
 
   // ── helpers ────────────────────────────────────────────────────────────────
 
   /**
-   * Configures the mock reader to return the given key codes in sequence,
-   * then EOF ({@code -1}), and constructs a navigator using the mock terminal.
+   * Configures the mock reader and constructs a navigator from a flat key sequence.
    *
-   * @param keys key codes to feed as keyboard input
+   * <p>ESC (27) bytes are fed to {@link NonBlockingReader#read()} (the blocking
+   * overload used by {@link JLineMenuNavigator#safeRead}).  The continuation bytes
+   * of an ANSI CSI escape sequence that follow are fed to
+   * {@link NonBlockingReader#read(long)} (the timed overload used by
+   * {@link JLineMenuNavigator#safeReadTimed}):
+   * <ul>
+   *   <li>always one byte for {@code c2} (bracket or other)</li>
+   *   <li>a second byte for {@code c3} only when {@code c2 == KEY_BRACKET}</li>
+   * </ul>
+   * All other key codes are fed to {@link NonBlockingReader#read()}.</p>
+   *
+   * @param keys key codes to feed as keyboard input (ESC sequences interleaved)
    * @return the navigator under test
    * @throws IOException never; declared for callers that declare it
    */
   private JLineMenuNavigator nav(int... keys) throws IOException {
+    List<Integer> regular = new ArrayList<>();
+    List<Integer> timed = new ArrayList<>();
+    for (int i = 0; i < keys.length; ) {
+      if (keys[i] == JLineMenuNavigator.KEY_ESC) {
+        regular.add(keys[i]);
+        i++;
+        if (i < keys.length) {
+          int c2 = keys[i];
+          timed.add(c2);
+          i++;
+          // Second CSI byte only when the first byte is '[' (KEY_BRACKET).
+          if (c2 == JLineMenuNavigator.KEY_BRACKET && i < keys.length) {
+            timed.add(keys[i]);
+            i++;
+          }
+        }
+      } else {
+        regular.add(keys[i]);
+        i++;
+      }
+    }
     OngoingStubbing<Integer> stub = when(reader.read());
-    for (int key : keys) {
-      stub = stub.thenReturn(key);
+    for (int k : regular) {
+      stub = stub.thenReturn(k);
     }
     stub.thenReturn(-1);
+    if (!timed.isEmpty()) {
+      OngoingStubbing<Integer> ts = when(reader.read(anyLong()));
+      for (int k : timed) {
+        ts = ts.thenReturn(k);
+      }
+      ts.thenReturn(-1);
+    }
     return new JLineMenuNavigator(terminal, out);
   }
 
@@ -160,6 +203,38 @@ class JLineMenuNavigatorTest {
     assertEquals(1, nav(9, 9, 9, '\r').select("T", OPTIONS));
   }
 
+  // ── Digit navigation ──────────────────────────────────────────────────────
+
+  /**
+   * A valid digit key ('2') jumps directly to that option and confirms.
+   * Covers the {@code c >= KEY_DIGIT_MIN && c <= KEY_DIGIT_MAX} true branch
+   * and the {@code idx <= options.length} true branch.
+   */
+  @Test
+  void select_validDigit_returnsDirectly() throws IOException {
+    assertEquals(2, nav('2').select("T", OPTIONS));
+  }
+
+  /**
+   * A digit key whose value exceeds the option count ('9' with 3 options)
+   * is ignored and the loop continues until Enter.
+   * Covers the {@code idx <= options.length} false branch.
+   */
+  @Test
+  void select_outOfRangeDigit_ignoredThenEnter_returnsFirst() throws IOException {
+    assertEquals(1, nav('9', '\r').select("T", OPTIONS));
+  }
+
+  /**
+   * The digit '0' (below {@code KEY_DIGIT_MIN}) is outside the handled
+   * range and is ignored; the loop continues until Enter.
+   * Covers the {@code c >= KEY_DIGIT_MIN} short-circuit false branch.
+   */
+  @Test
+  void select_digitZero_ignoredThenEnter_returnsFirst() throws IOException {
+    assertEquals(1, nav('0', '\r').select("T", OPTIONS));
+  }
+
   // ── unknown key (fall-through) ────────────────────────────────────────────
 
   /**
@@ -202,6 +277,32 @@ class JLineMenuNavigatorTest {
     when(reader.read()).thenThrow(new IOException("fail"));
     JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
     assertEquals(-1, navigator.safeRead(terminal.reader()));
+  }
+
+  // ── safeReadTimed ─────────────────────────────────────────────────────────
+
+  /**
+   * {@link JLineMenuNavigator#safeReadTimed} returns {@code -1} when the
+   * underlying reader throws {@link IOException}.
+   * Covers the {@code catch (IOException e)} branch inside {@code safeReadTimed}.
+   */
+  @Test
+  void safeReadTimed_ioException_returnsMinusOne() throws IOException {
+    when(reader.read(anyLong())).thenThrow(new IOException("timed read fail"));
+    JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
+    assertEquals(-1, navigator.safeReadTimed(terminal.reader(), 100L));
+  }
+
+  /**
+   * {@link JLineMenuNavigator#safeReadTimed} returns {@code -1} when the
+   * underlying reader returns a negative value (timeout / EOF).
+   * Covers the {@code c &lt; 0} true branch of the ternary inside {@code safeReadTimed}.
+   */
+  @Test
+  void safeReadTimed_negativeRead_returnsMinusOne() throws IOException {
+    when(reader.read(anyLong())).thenReturn(-1);
+    JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
+    assertEquals(-1, navigator.safeReadTimed(terminal.reader(), 100L));
   }
 
   /**
@@ -250,6 +351,50 @@ class JLineMenuNavigatorTest {
     JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
     navigator.renderMenu("T", OPTIONS, 1, true, OPTIONS.length + 4);
     assertTrue(outStream.toString().contains(">"));
+  }
+
+  /**
+   * The navigation hint shows the 1-based position of the first option
+   * and the valid range {@code 1-N} where N is the option count.
+   *
+   * <p>Covers the dynamic hint format: {@code pos/1-N navigate ...}.</p>
+   */
+  @Test
+  void renderMenu_hintShowsFirstPositionAndRange() {
+    JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
+    navigator.renderMenu("T", OPTIONS, 0, true, OPTIONS.length + 4);
+    String output = outStream.toString();
+    // selected = 0 → position 1; OPTIONS has 3 elements → range 1-3
+    assertTrue(output.contains("1/1-" + OPTIONS.length + " navigate"));
+  }
+
+  /**
+   * The navigation hint updates to reflect the new position when a
+   * non-first option is highlighted (edge case: middle item selected).
+   *
+   * <p>Covers the {@code (selected + 1)} and {@code options.length}
+   * expressions in the hint for a value other than the first slot.</p>
+   */
+  @Test
+  void renderMenu_hintShowsMiddlePositionAndRange() {
+    JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
+    navigator.renderMenu("T", OPTIONS, 1, true, OPTIONS.length + 4);
+    String output = outStream.toString();
+    // selected = 1 → position 2; OPTIONS has 3 elements → range 1-3
+    assertTrue(output.contains("2/1-" + OPTIONS.length + " navigate"));
+  }
+
+  /**
+   * The navigation hint shows the maximum position when the last option
+   * is highlighted (edge case: wrap-around boundary).
+   */
+  @Test
+  void renderMenu_hintShowsLastPositionAndRange() {
+    JLineMenuNavigator navigator = new JLineMenuNavigator(terminal, out);
+    navigator.renderMenu("T", OPTIONS, OPTIONS.length - 1, true, OPTIONS.length + 4);
+    String output = outStream.toString();
+    // selected = 2 (last) → position 3; OPTIONS has 3 elements → range 1-3
+    assertTrue(output.contains(OPTIONS.length + "/1-" + OPTIONS.length + " navigate"));
   }
 
   // ── constant values ────────────────────────────────────────────────────────
