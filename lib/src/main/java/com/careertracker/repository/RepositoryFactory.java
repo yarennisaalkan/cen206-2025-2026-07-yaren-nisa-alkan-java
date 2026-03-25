@@ -29,14 +29,14 @@ public final class RepositoryFactory {
   /** Default SQLite database file path. */
   private static final String SQLITE_URL = "jdbc:sqlite:data/careertracker.db";
 
-  /** MySQL JDBC URL (points to Docker Compose MySQL). */
-  private static final String MYSQL_URL = MySqlRepository.DEFAULT_URL;
+  /** MySQL JDBC URL — overridable in tests via package-private access. */
+  static String mysqlUrl = MySqlRepository.DEFAULT_URL;
 
-  /** MySQL username. */
-  private static final String MYSQL_USER = "root";
+  /** MySQL username — overridable in tests via package-private access. */
+  static String mysqlUser = "root";
 
-  /** MySQL password (matches docker-compose.yml). */
-  private static final String MYSQL_PASSWORD = "careertracker";
+  /** MySQL password — overridable in tests via package-private access. */
+  static String mysqlPassword = "careertracker";
 
   /**
    * Private constructor — utility class.
@@ -56,16 +56,11 @@ public final class RepositoryFactory {
       throws RepositoryException {
     StorageBackend backend = StorageConfig.getActiveBackend();
     LOGGER.info("Creating repository for {} using backend={}", entityClass.getSimpleName(), backend);
-    switch (backend) {
-      case BINARY:
-        return new BinaryRepository<>(entityClass);
-      case SQLITE:
-        return new SqliteRepository<>(entityClass, SQLITE_URL);
-      case MYSQL:
-        return createMysqlRepository(entityClass);
-      default:
-        throw new RepositoryException("Unknown storage backend: " + backend);
-    }
+    return switch (backend) {
+      case BINARY -> new BinaryRepository<>(entityClass);
+      case SQLITE -> new SqliteRepository<>(entityClass, SQLITE_URL);
+      case MYSQL  -> createMysqlRepository(entityClass);
+    };
   }
 
   /**
@@ -78,7 +73,7 @@ public final class RepositoryFactory {
   private static <T extends BaseEntity> IRepository<T> createMysqlRepository(
       Class<T> entityClass) throws RepositoryException {
     try {
-      return new MySqlRepository<>(entityClass, MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
+      return new MySqlRepository<>(entityClass, mysqlUrl, mysqlUser, mysqlPassword);
     } catch (RepositoryException e) {
       LOGGER.error("MySQL unreachable: {}. Falling back to BINARY.", e.getMessage());
       return new BinaryRepository<>(entityClass);

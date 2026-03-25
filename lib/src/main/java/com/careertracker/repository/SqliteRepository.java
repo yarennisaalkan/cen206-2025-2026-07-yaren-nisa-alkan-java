@@ -84,11 +84,10 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
    */
   @Override
   public void save(T entity) throws RepositoryException {
-    String data = serializeToText(entity);
     String sql = "INSERT INTO " + tableName + " (data) VALUES (?)";
     try (Connection conn = DriverManager.getConnection(jdbcUrl);
         PreparedStatement ps = conn.prepareStatement(sql)) {
-      ps.setString(1, data);
+      ps.setString(1, serializeToText(entity));
       ps.executeUpdate();
       try (Statement idStmt = conn.createStatement();
           ResultSet rs = idStmt.executeQuery("SELECT last_insert_rowid()")) {
@@ -96,7 +95,7 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
           entity.setId(rs.getInt(1));
         }
       }
-    } catch (SQLException e) {
+    } catch (SQLException | IllegalAccessException e) {
       throw new RepositoryException("SQLite save failed for " + tableName, e);
     }
   }
@@ -159,17 +158,16 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
    */
   @Override
   public void update(T entity) throws RepositoryException {
-    String data = serializeToText(entity);
     String sql = "UPDATE " + tableName + " SET data = ? WHERE id = ?";
     try (Connection conn = DriverManager.getConnection(jdbcUrl);
         PreparedStatement ps = conn.prepareStatement(sql)) {
-      ps.setString(1, data);
+      ps.setString(1, serializeToText(entity));
       ps.setInt(2, entity.getId());
       int rows = ps.executeUpdate();
       if (rows == 0) {
         throw new RepositoryException("Entity not found for update: id=" + entity.getId());
       }
-    } catch (SQLException e) {
+    } catch (SQLException | IllegalAccessException e) {
       throw new RepositoryException("SQLite update failed for id=" + entity.getId(), e);
     }
   }
@@ -200,8 +198,9 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
    *
    * @param entity the entity to serialize
    * @return serialized string
+   * @throws IllegalAccessException if reflection access fails
    */
-  private String serializeToText(T entity) {
+  private String serializeToText(T entity) throws IllegalAccessException {
     StringBuilder sb = new StringBuilder();
     for (Class<?> cls = entityClass; cls != null; cls = cls.getSuperclass()) {
       for (Field field : cls.getDeclaredFields()) {
@@ -209,12 +208,8 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
           continue;
         }
         field.setAccessible(true);
-        try {
-          Object val = field.get(entity);
-          sb.append(field.getName()).append("=").append(val).append(";");
-        } catch (IllegalAccessException e) {
-          LOGGER.warn("Cannot access field: {}", field.getName());
-        }
+        Object val = field.get(entity);
+        sb.append(field.getName()).append("=").append(val).append(";");
       }
     }
     return sb.toString();

@@ -150,4 +150,81 @@ class BinaryRepositoryTest {
     List<JobApplication> all = repo.findAll();
     assertEquals(0, all.size());
   }
+
+  /**
+   * Saves two entities and retrieves the second by id.
+   *
+   * <p>Forces the stream lambda {@code e.getId() == id} to evaluate {@code false}
+   * for the first entity before evaluating {@code true} for the second,
+   * covering both branches of the filter predicate.</p>
+   *
+   * @throws RepositoryException if the operation fails
+   */
+  @Test
+  void findById_secondOfTwoEntities_returnsCorrect() throws RepositoryException {
+    JobApplication first = new JobApplication("Acme", "Dev", LocalDate.now(), 1);
+    JobApplication second = new JobApplication("Beta", "PM", LocalDate.now(), 1);
+    repo.save(first);
+    repo.save(second);
+    JobApplication found = repo.findById(second.getId());
+    assertNotNull(found);
+    assertEquals("Beta", found.getCompanyName());
+    assertEquals("Acme", repo.findById(first.getId()).getCompanyName());
+  }
+
+  /**
+   * Saves two entities and attempts to find a non-existent id.
+   *
+   * <p>Both entities' lambda checks evaluate to {@code false}, exercising the
+   * {@code orElse(null)} path after the stream filter finds nothing.</p>
+   *
+   * @throws RepositoryException if the operation fails
+   */
+  @Test
+  void findById_notFoundWithTwoEntities_returnsNull() throws RepositoryException {
+    repo.save(new JobApplication("A", "Dev", LocalDate.now(), 1));
+    repo.save(new JobApplication("B", "PM", LocalDate.now(), 1));
+    assertNull(repo.findById(999));
+  }
+
+  /**
+   * Saves two entities and updates the second one.
+   *
+   * <p>The for-loop in {@code update()} must iterate past the first entity
+   * ({@code getId() == entity.getId()} = false) before finding the second
+   * ({@code getId() == entity.getId()} = true), covering the loop-continue path.</p>
+   *
+   * @throws RepositoryException if the operation fails
+   */
+  @Test
+  void update_secondOfTwoEntities_updatesCorrectly() throws RepositoryException {
+    JobApplication first = new JobApplication("Old1", "Role1", LocalDate.now(), 1);
+    JobApplication second = new JobApplication("Old2", "Role2", LocalDate.now(), 1);
+    repo.save(first);
+    repo.save(second);
+    second.setCompanyName("New2");
+    repo.update(second);
+    assertEquals("New2", repo.findById(second.getId()).getCompanyName());
+    assertEquals("Old1", repo.findById(first.getId()).getCompanyName());
+  }
+
+  /**
+   * Saves two entities and deletes the second one.
+   *
+   * <p>The {@code removeIf} lambda evaluates to {@code false} for the first entity
+   * (id does not match) and {@code true} for the second, covering both lambda branches.</p>
+   *
+   * @throws RepositoryException if the operation fails
+   */
+  @Test
+  void delete_secondOfTwoEntities_removesCorrectly() throws RepositoryException {
+    JobApplication first = new JobApplication("Keep", "Role", LocalDate.now(), 1);
+    JobApplication second = new JobApplication("Remove", "Role", LocalDate.now(), 1);
+    repo.save(first);
+    repo.save(second);
+    repo.delete(second.getId());
+    assertNull(repo.findById(second.getId()));
+    assertNotNull(repo.findById(first.getId()));
+    assertEquals(1, repo.findAll().size());
+  }
 }
