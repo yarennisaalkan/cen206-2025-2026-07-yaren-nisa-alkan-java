@@ -67,12 +67,20 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
     String sql = "CREATE TABLE IF NOT EXISTS " + tableName
         + " (id INTEGER PRIMARY KEY AUTOINCREMENT,"
         + " data TEXT NOT NULL)";
-    try (Connection conn = DriverManager.getConnection(jdbcUrl);
-        Statement stmt = conn.createStatement()) {
-      stmt.execute(sql);
-      LOGGER.debug("Table '{}' ensured in SQLite.", tableName);
+    Connection conn = null;
+    try {
+      conn = DriverManager.getConnection(jdbcUrl);
+      Statement stmt = conn.createStatement();
+      try {
+        stmt.execute(sql);
+        LOGGER.debug("Table '{}' ensured in SQLite.", tableName);
+      } finally {
+        stmt.close();
+      }
     } catch (SQLException e) {
       throw new RepositoryException("Failed to create table: " + tableName, e);
+    } finally {
+      closeQuietly(conn);
     }
   }
 
@@ -85,18 +93,33 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
   @Override
   public void save(T entity) throws RepositoryException {
     String sql = "INSERT INTO " + tableName + " (data) VALUES (?)";
-    try (Connection conn = DriverManager.getConnection(jdbcUrl);
-        PreparedStatement ps = conn.prepareStatement(sql)) {
-      ps.setString(1, serializeToText(entity));
-      ps.executeUpdate();
-      try (Statement idStmt = conn.createStatement();
-          ResultSet rs = idStmt.executeQuery("SELECT last_insert_rowid()")) {
-        if (rs.next()) {
-          entity.setId(rs.getInt(1));
+    Connection conn = null;
+    try {
+      conn = DriverManager.getConnection(jdbcUrl);
+      PreparedStatement ps = conn.prepareStatement(sql);
+      try {
+        ps.setString(1, serializeToText(entity));
+        ps.executeUpdate();
+        Statement idStmt = conn.createStatement();
+        try {
+          ResultSet rs = idStmt.executeQuery("SELECT last_insert_rowid()");
+          try {
+            if (rs.next()) {
+              entity.setId(rs.getInt(1));
+            }
+          } finally {
+            rs.close();
+          }
+        } finally {
+          idStmt.close();
         }
+      } finally {
+        ps.close();
       }
     } catch (SQLException | IllegalAccessException e) {
       throw new RepositoryException("SQLite save failed for " + tableName, e);
+    } finally {
+      closeQuietly(conn);
     }
   }
 
@@ -110,18 +133,29 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
   @Override
   public T findById(int id) throws RepositoryException {
     String sql = "SELECT id, data FROM " + tableName + " WHERE id = ?";
-    try (Connection conn = DriverManager.getConnection(jdbcUrl);
-        PreparedStatement ps = conn.prepareStatement(sql)) {
-      ps.setInt(1, id);
-      try (ResultSet rs = ps.executeQuery()) {
-        if (rs.next()) {
-          T entity = deserializeFromText(rs.getString("data"));
-          entity.setId(rs.getInt("id"));
-          return entity;
+    Connection conn = null;
+    try {
+      conn = DriverManager.getConnection(jdbcUrl);
+      PreparedStatement ps = conn.prepareStatement(sql);
+      try {
+        ps.setInt(1, id);
+        ResultSet rs = ps.executeQuery();
+        try {
+          if (rs.next()) {
+            T entity = deserializeFromText(rs.getString("data"));
+            entity.setId(rs.getInt("id"));
+            return entity;
+          }
+        } finally {
+          rs.close();
         }
+      } finally {
+        ps.close();
       }
     } catch (SQLException e) {
       throw new RepositoryException("SQLite findById failed for id=" + id, e);
+    } finally {
+      closeQuietly(conn);
     }
     return null;
   }
@@ -136,16 +170,28 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
   public List<T> findAll() throws RepositoryException {
     List<T> result = new ArrayList<>();
     String sql = "SELECT id, data FROM " + tableName;
-    try (Connection conn = DriverManager.getConnection(jdbcUrl);
-        Statement stmt = conn.createStatement();
-        ResultSet rs = stmt.executeQuery(sql)) {
-      while (rs.next()) {
-        T entity = deserializeFromText(rs.getString("data"));
-        entity.setId(rs.getInt("id"));
-        result.add(entity);
+    Connection conn = null;
+    try {
+      conn = DriverManager.getConnection(jdbcUrl);
+      Statement stmt = conn.createStatement();
+      try {
+        ResultSet rs = stmt.executeQuery(sql);
+        try {
+          while (rs.next()) {
+            T entity = deserializeFromText(rs.getString("data"));
+            entity.setId(rs.getInt("id"));
+            result.add(entity);
+          }
+        } finally {
+          rs.close();
+        }
+      } finally {
+        stmt.close();
       }
     } catch (SQLException e) {
       throw new RepositoryException("SQLite findAll failed for " + tableName, e);
+    } finally {
+      closeQuietly(conn);
     }
     return result;
   }
@@ -159,16 +205,24 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
   @Override
   public void update(T entity) throws RepositoryException {
     String sql = "UPDATE " + tableName + " SET data = ? WHERE id = ?";
-    try (Connection conn = DriverManager.getConnection(jdbcUrl);
-        PreparedStatement ps = conn.prepareStatement(sql)) {
-      ps.setString(1, serializeToText(entity));
-      ps.setInt(2, entity.getId());
-      int rows = ps.executeUpdate();
-      if (rows == 0) {
-        throw new RepositoryException("Entity not found for update: id=" + entity.getId());
+    Connection conn = null;
+    try {
+      conn = DriverManager.getConnection(jdbcUrl);
+      PreparedStatement ps = conn.prepareStatement(sql);
+      try {
+        ps.setString(1, serializeToText(entity));
+        ps.setInt(2, entity.getId());
+        int rows = ps.executeUpdate();
+        if (rows == 0) {
+          throw new RepositoryException("Entity not found for update: id=" + entity.getId());
+        }
+      } finally {
+        ps.close();
       }
     } catch (SQLException | IllegalAccessException e) {
       throw new RepositoryException("SQLite update failed for id=" + entity.getId(), e);
+    } finally {
+      closeQuietly(conn);
     }
   }
 
@@ -181,15 +235,40 @@ public class SqliteRepository<T extends BaseEntity> implements IRepository<T> {
   @Override
   public void delete(int id) throws RepositoryException {
     String sql = "DELETE FROM " + tableName + " WHERE id = ?";
-    try (Connection conn = DriverManager.getConnection(jdbcUrl);
-        PreparedStatement ps = conn.prepareStatement(sql)) {
-      ps.setInt(1, id);
-      int rows = ps.executeUpdate();
-      if (rows == 0) {
-        throw new RepositoryException("Entity not found for delete: id=" + id);
+    Connection conn = null;
+    try {
+      conn = DriverManager.getConnection(jdbcUrl);
+      PreparedStatement ps = conn.prepareStatement(sql);
+      try {
+        ps.setInt(1, id);
+        int rows = ps.executeUpdate();
+        if (rows == 0) {
+          throw new RepositoryException("Entity not found for delete: id=" + id);
+        }
+      } finally {
+        ps.close();
       }
     } catch (SQLException e) {
       throw new RepositoryException("SQLite delete failed for id=" + id, e);
+    } finally {
+      closeQuietly(conn);
+    }
+  }
+
+  /**
+   * Closes a Connection silently, logging any SQLException instead of rethrowing.
+   *
+   * <p>Package-private for unit-test access.</p>
+   *
+   * @param conn the connection to close (may be null)
+   */
+  static void closeQuietly(Connection conn) {
+    if (conn != null) {
+      try {
+        conn.close();
+      } catch (SQLException e) {
+        LOGGER.warn("Failed to close connection", e);
+      }
     }
   }
 
