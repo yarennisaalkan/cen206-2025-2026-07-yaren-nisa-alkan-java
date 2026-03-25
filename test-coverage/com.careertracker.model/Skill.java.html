@@ -8,7 +8,7 @@ package com.careertracker.model;
 /**
  * Represents a professional skill tracked by the user.
  *
- * @author Yaren Nisa ALKAN
+ * @author Yaren Nisa ALKAN, Dilruba TAN
  * @version 1.0.0
  */
 public class Skill extends BaseEntity {

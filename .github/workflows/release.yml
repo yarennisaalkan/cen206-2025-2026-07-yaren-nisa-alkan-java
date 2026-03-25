@@ -3,197 +3,121 @@ name: Maven Java Release with Test Coverage Control
 on:
   push:
     tags:
-      - 'v*'
       - 'midterm-v*'
       - 'final-v*'
-  pull_request:
-    branches:
-      - main
 
 jobs:
   build:
     name: Check and Generate Release
     runs-on: ubuntu-latest
     permissions:
-        contents: write
-        issues: read
-        checks: write
-        pull-requests: write
+      contents: write
+      issues: read
+      checks: write
+      pull-requests: write
+
     steps:
-   
       - name: Configure Long Paths for Git
-        #run: sudo git config --global core.longpaths true
         run: sudo git config --system core.longpaths true
         shell: bash
-        
-      - name: Checkout Source Code from Github
-        uses: actions/checkout@v3
-        
-      - name: Setup .NET Core
-        uses: actions/setup-dotnet@v3
 
-      - name: Setup Java
-        uses: actions/setup-java@v3
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17 with Maven Cache
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin' # See 'Supported distributions' for available options
+          distribution: 'temurin'
           java-version: '17'
+          cache: 'maven'
 
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-          
-      - name: Install Doxygen
-        run: sudo apt-get install doxygen -y
+
+      - name: Install Doxygen and tools
+        run: sudo apt-get install -y doxygen lcov libxml2-utils
         shell: bash
-          
-      - name: Install LCOV
-        run: sudo apt-get install lcov
-        shell: bash
-        
+
       - name: Install coverxygen
         run: pip3 install coverxygen==1.8.0
         shell: bash
-        
-      - name: Install libxml2-utils
-        run: sudo apt-get install -y libxml2-utils
-        shell: bash
 
-      - name: Perform Maven clean, test, and packaging
-        run: mvn clean test package
+      - name: Build and Test with Maven
+        run: mvn clean verify -Dexec.skip=true
 
-      - name: Generate Folders
+      - name: Verify 100% JaCoCo Instruction Coverage
         run: |
-            currentDir=$(pwd)
-            mkdir -p $currentDir/ctracker-app/target/site/assets
-            mkdir -p $currentDir/ctracker-app/target/site/coverxygen
-            mkdir -p $currentDir/ctracker-app/target/site/doxygen
-            mkdir -p $currentDir/ctracker-app/target/site/coveragereport
-                
-      - name: Check Test Coverage
-        run: |
-          # Parse the JaCoCo XML report and check coverage percentage
-          covered=$(xmllint --xpath "string(//counter[@type='INSTRUCTION']/@covered)" lib/target/site/jacoco/jacoco.xml)
-          missed=$(xmllint --xpath "string(//counter[@type='INSTRUCTION']/@missed)" lib/target/site/jacoco/jacoco.xml)
+          covered=$(xmllint --xpath "string(//counter[@type='INSTRUCTION']/@covered)" \
+            lib/target/site/jacoco/jacoco.xml)
+          missed=$(xmllint --xpath "string(//counter[@type='INSTRUCTION']/@missed)" \
+            lib/target/site/jacoco/jacoco.xml)
           total=$((covered + missed))
-          coverage_percentage=$(awk "BEGIN { print ($covered / $total) * 100 }")
-          # Check if coverage is 100%
-          if (( $(echo "$coverage_percentage == 100" | bc -l) )); then
-            echo "Test coverage is 100%!"
-          else
-            echo "Test coverage is not 100%."
-            exit 1  # Fail the GitHub Actions workflow
+          pct=$(awk "BEGIN { printf \"%.2f\", ($covered / $total) * 100 }")
+          echo "JaCoCo instruction coverage: ${pct}% (${covered}/${total})"
+          if (( $(echo "$missed > 0" | bc -l) )); then
+            echo "ERROR: Coverage is not 100% — ${missed} instructions missed."
+            exit 1
           fi
-          echo "Coverage Percentage: $coverage_percentage"
-          echo "Covered: $covered"
-          echo "Missed: $missed"
+          echo "Coverage is 100%."
 
-      - name: Install ReportGenerator
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
-        
-      - name: Generate Doxygen HTML and XML Documentation
-        run: doxygen Doxyfile
-        shell: bash
-
-      - name: Generate ReportGenerator HTML Report
-        run: | 
-          reportgenerator "-reports:lib/target/site/jacoco/jacoco.xml" "-sourcedirs:lib/src/main/java" "-targetdir:ctracker-app/target/site/coveragereport" -reporttypes:Html
-          reportgenerator "-reports:lib/target/site/jacoco/jacoco.xml" "-sourcedirs:lib/src/main/java" "-targetdir:ctracker-app/target/site/coveragereport" -reporttypes:Badges
-
-      - name: Run Coverxygen
-        run: |
-            currentDir=$(pwd)
-            mkdir -p $currentDir/ctracker-app/target/site/coverxygen
-            python -m coverxygen --xml-dir $currentDir/ctracker-app/target/site/doxygen/xml --src-dir $currentDir --format lcov --output $currentDir/ctracker-app/target/site/coverxygen/lcov.info
-        
-      - name: Run genhtml
-        run: genhtml ./ctracker-app/target/site/coverxygen/lcov.info --legend --title "Documentation Coverage Report" -o ctracker-app/target/site/coverxygen
-
-      - name: Copy Folders
-        run: |
-            cp "ctracker-app/target/site/coveragereport/badge_combined.svg" "assets/badge_combined.svg" || true
-            cp "ctracker-app/target/site/coveragereport/badge_branchcoverage.svg" "assets/badge_branchcoverage.svg" || true
-            cp "ctracker-app/target/site/coveragereport/badge_linecoverage.svg" "assets/badge_linecoverage.svg" || true
-            cp "ctracker-app/target/site/coveragereport/badge_methodcoverage.svg" "assets/badge_methodcoverage.svg" || true
-            mkdir -p ctracker-app/src/site/resources/images
-            cp "assets/rteu_logo.jpg" "ctracker-app/src/site/resources/images/rteu_logo.jpg" || true
-            cp README.md "ctracker-app/src/site/markdown/readme.md" || true
-            cp -r ./assets/ ./ctracker-app/src/site/resources || true
-        shell: bash
-
-      - name: Perform Maven site generation
-        run: |
-          mvn install -pl lib
-          mvn site -pl ctracker-app -am
-
-      #- name: Archive Coverage Report
-      #  uses: actions/upload-artifact@v2
-      #  with:
-      #    name: coverage-report
-      #    path: coveragereport
-          
       - name: Generate Doxygen Lib Documentation
-        if: startsWith(github.ref, 'refs/tags/')
         run: doxygen Doxyfile-lib
         shell: bash
 
-      - name: Package Release Artifacts
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Generate Coverxygen Documentation Coverage
         run: |
-          # 1. windows-release-binaries — fat JAR (jar-with-dependencies)
-          mkdir -p release-staging/release-binaries
-          cp ctracker-app/target/ctracker-app-1.0.0-jar-with-dependencies.jar \
-             release-staging/release-binaries/ 2>/dev/null || \
-          cp ctracker-app/target/*.jar release-staging/release-binaries/ 2>/dev/null || true
-          tar -czvf windows-release-binaries.tar.gz -C release-staging/release-binaries .
+          mkdir -p test-coverage/coverxygen
+          python -m coverxygen \
+            --xml-dir lib/target/site/doxygen/xml \
+            --src-dir . \
+            --output test-coverage/coverxygen/lcov.info
+        shell: bash
 
-          # 2. windows-debug-binaries — same JAR (debug profile not separate in Maven)
-          tar -czvf windows-debug-binaries.tar.gz -C release-staging/release-binaries .
+      - name: Generate genhtml Documentation Coverage Report
+        run: |
+          genhtml test-coverage/coverxygen/lcov.info \
+            --legend --title "Documentation Coverage Report" \
+            -o test-coverage/coverxygen
+        shell: bash
 
-          # 3. windows-publish-binaries — same JAR packaged for distribution
-          tar -czvf windows-publish-binaries.tar.gz -C release-staging/release-binaries .
+      - name: Package Release Artifacts
+        run: |
+          # 1. windows-test-coverage-report — JaCoCo HTML report (lib)
+          tar -czvf windows-test-coverage-report.tar.gz \
+              -C lib/target/site/jacoco .
 
-          # 4. windows-doxygen-lib-documentation — lib Doxygen output
+          # 2. windows-doxygen-lib-documentation — Doxygen PDF for lib
           mkdir -p release-staging/doxygen-lib
+          if [ -f "docs/doxygen-lib.pdf" ]; then
+            cp docs/doxygen-lib.pdf release-staging/doxygen-lib/
+          fi
           cp -r lib/target/site/doxygen/. release-staging/doxygen-lib/ 2>/dev/null || true
           tar -czvf windows-doxygen-lib-documentation.tar.gz \
               -C release-staging/doxygen-lib .
 
-          # 5. windows-doxygen-test-documentation — main Doxygen output (ctracker-app+lib)
-          mkdir -p release-staging/doxygen-test
-          cp -r ctracker-app/target/site/doxygen/. release-staging/doxygen-test/ 2>/dev/null || true
-          tar -czvf windows-doxygen-test-documentation.tar.gz \
-              -C release-staging/doxygen-test .
-
-          # 6. windows-lib-doc-coverage-report — Coverxygen report (lib)
-          tar -czvf windows-lib-doc-coverage-report.tar.gz \
-              -C ctracker-app/target/site/coverxygen .
-
-          # 7. windows-test-coverage-report — JaCoCo HTML (lib)
-          tar -czvf windows-test-coverage-report.tar.gz \
-              -C ctracker-app/target/site/coveragereport .
-
-          # 8. windows-test-doc-coverage-report — combined documentation + test coverage
-          mkdir -p release-staging/test-doc-combined
-          cp -r ctracker-app/target/site/coveragereport/. \
-              release-staging/test-doc-combined/ 2>/dev/null || true
-          cp -r ctracker-app/target/site/coverxygen/. \
-              release-staging/test-doc-combined/ 2>/dev/null || true
-          tar -czvf windows-test-doc-coverage-report.tar.gz \
-              -C release-staging/test-doc-combined .
-
-          # 9. windows-test-results-report — Surefire XML test results
-          mkdir -p release-staging/test-results
+          # 3. windows-test-results-report — Surefire XML/TXT results
+          mkdir -p release-staging/test-results/lib
+          mkdir -p release-staging/test-results/app
           cp -r lib/target/surefire-reports/. \
               release-staging/test-results/lib/ 2>/dev/null || true
           cp -r ctracker-app/target/surefire-reports/. \
               release-staging/test-results/app/ 2>/dev/null || true
           tar -czvf windows-test-results-report.tar.gz \
               -C release-staging/test-results .
+
+          # 4. windows-release-binaries — fat JAR (jar-with-dependencies)
+          mkdir -p release-staging/release-binaries
+          cp ctracker-app/target/ctracker-app-*-jar-with-dependencies.jar \
+             release-staging/release-binaries/ 2>/dev/null || \
+          cp ctracker-app/target/*.jar \
+             release-staging/release-binaries/ 2>/dev/null || true
+          tar -czvf windows-release-binaries.tar.gz \
+              -C release-staging/release-binaries .
         shell: bash
 
       - name: Create GitHub Release and Upload Artifacts
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
@@ -204,27 +128,20 @@ jobs:
             ### Artifacts
             | File | Contents |
             |------|----------|
-            | windows-release-binaries.tar.gz | Compiled release JAR (fat jar with all dependencies) |
-            | windows-debug-binaries.tar.gz | Debug build binaries |
-            | windows-publish-binaries.tar.gz | Self-contained distributable JAR |
-            | windows-doxygen-lib-documentation.tar.gz | Doxygen HTML documentation — library module |
-            | windows-doxygen-test-documentation.tar.gz | Doxygen HTML documentation — full project |
-            | windows-lib-doc-coverage-report.tar.gz | Coverxygen documentation coverage report |
-            | windows-test-coverage-report.tar.gz | JaCoCo unit test coverage report (100%) |
-            | windows-test-doc-coverage-report.tar.gz | Combined test + documentation coverage |
-            | windows-test-results-report.tar.gz | JUnit5 test results (XML + HTML) |
+            | `windows-test-coverage-report.tar.gz` | JaCoCo HTML unit test coverage report (`lib/target/site/jacoco/`) |
+            | `windows-doxygen-lib-documentation.tar.gz` | Doxygen documentation — library module |
+            | `windows-test-results-report.tar.gz` | JUnit 5 Surefire test results (lib + app) |
+            | `windows-release-binaries.tar.gz` | Compiled fat JAR with all dependencies |
+
+            ### Coverage
+            - JaCoCo instruction coverage: **100%**
+            - All Checkstyle and SpotBugs checks: **0 violations**
           files: |
-            windows-release-binaries.tar.gz
-            windows-debug-binaries.tar.gz
-            windows-publish-binaries.tar.gz
-            windows-doxygen-lib-documentation.tar.gz
-            windows-doxygen-test-documentation.tar.gz
-            windows-lib-doc-coverage-report.tar.gz
             windows-test-coverage-report.tar.gz
-            windows-test-doc-coverage-report.tar.gz
+            windows-doxygen-lib-documentation.tar.gz
             windows-test-results-report.tar.gz
+            windows-release-binaries.tar.gz
           draft: false
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
