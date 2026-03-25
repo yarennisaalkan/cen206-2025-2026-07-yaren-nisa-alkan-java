@@ -356,6 +356,53 @@ class RawInputMenuNavigatorTest {
     assertEquals(-1, navigator.timedRead());
   }
 
+  /**
+   * {@link RawInputMenuNavigator#timedRead} returns the byte when
+   * {@link InputStream#available()} returns 0 but
+   * {@link RawInputMenuNavigator.WinKernel#GetNumberOfConsoleInputEvents} reports
+   * a pending input record.
+   * Covers the {@code GetNumberOfConsoleInputEvents != 0 && count.getValue() > 0}
+   * true branch — the Windows console stdin workaround.
+   */
+  @Test
+  void timedRead_windowsConsoleAvailableZero_usesKernelEventCount() throws IOException {
+    InputStream slow = new ByteArrayInputStream(new byte[]{91}) {
+      @Override
+      public int available() {
+        return 0;
+      }
+    };
+    when(kernel.GetNumberOfConsoleInputEvents(any(), any())).thenAnswer(inv -> {
+      inv.getArgument(1, IntByReference.class).setValue(1);
+      return 1;
+    });
+    RawInputMenuNavigator navigator =
+        new RawInputMenuNavigator(slow, out, kernel, handle, 0);
+    assertEquals(91, navigator.timedRead());
+  }
+
+  /**
+   * {@link RawInputMenuNavigator#timedRead} does not read when
+   * {@link RawInputMenuNavigator.WinKernel#GetNumberOfConsoleInputEvents} succeeds
+   * but reports zero pending records ({@code count.getValue() == 0}).
+   * Covers the {@code count.getValue() > 0} false branch.
+   * Thread is pre-interrupted so the test exits immediately instead of spinning.
+   */
+  @Test
+  void timedRead_kernelEventCountZero_returnsMinusOne() throws IOException {
+    InputStream mockIn = mock(InputStream.class);
+    when(mockIn.available()).thenReturn(0);
+    when(kernel.GetNumberOfConsoleInputEvents(any(), any())).thenAnswer(inv -> {
+      inv.getArgument(1, IntByReference.class).setValue(0);
+      return 1; // call succeeded but no events pending
+    });
+    RawInputMenuNavigator navigator =
+        new RawInputMenuNavigator(mockIn, out, kernel, handle, 0);
+    Thread.currentThread().interrupt(); // pre-interrupt so Thread.sleep(1) throws immediately
+    assertEquals(-1, navigator.timedRead());
+    assertTrue(Thread.interrupted()); // consume and clear interrupt flag
+  }
+
   // ── renderMenu ───────────────────────────────────────────────────────────
 
   /**

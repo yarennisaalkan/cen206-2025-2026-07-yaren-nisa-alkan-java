@@ -135,6 +135,15 @@ public class RawInputMenuNavigator implements MenuNavigator {
      * @return non-zero on success, zero on failure
      */
     int SetConsoleMode(Pointer hConsoleHandle, int dwMode);
+
+    /**
+     * Retrieves the number of unread input records in the console input buffer.
+     *
+     * @param hConsoleHandle   handle to the console input buffer
+     * @param lpNumberOfEvents receives the number of unread input records
+     * @return non-zero on success, zero on failure
+     */
+    int GetNumberOfConsoleInputEvents(Pointer hConsoleHandle, IntByReference lpNumberOfEvents);
   }
 
   // ── Default JNA loader ──────────────────────────────────────────────────
@@ -371,9 +380,12 @@ public class RawInputMenuNavigator implements MenuNavigator {
    * a byte and returns it, or returns {@code -1} on timeout, I/O error, or
    * thread interruption.
    *
-   * <p>Uses {@link InputStream#available()} to avoid blocking; sleeps 1 ms
-   * between polls.  This is sufficient for ANSI ESC-sequence continuation
-   * bytes which arrive within a few milliseconds of the leading ESC.</p>
+   * <p>First checks {@link InputStream#available()} for a quick non-blocking
+   * test.  On Windows, {@code available()} always returns {@code 0} for the
+   * real console stdin ({@link System#in}), so a second check via
+   * {@link WinKernel#GetNumberOfConsoleInputEvents} is performed to detect
+   * bytes that are already in the Win32 input buffer.  Sleeps 1 ms between
+   * poll cycles.</p>
    *
    * @return the byte read (0–255), or {@code -1} on timeout / error
    */
@@ -382,6 +394,13 @@ public class RawInputMenuNavigator implements MenuNavigator {
     try {
       while (System.currentTimeMillis() < deadline) {
         if (in.available() > 0) {
+          return in.read();
+        }
+        // InputStream.available() on Windows console stdin always returns 0;
+        // fall back to the kernel32 event count to detect pending bytes.
+        IntByReference count = new IntByReference();
+        if (kernel.GetNumberOfConsoleInputEvents(consoleHandle, count) != 0
+            && count.getValue() > 0) {
           return in.read();
         }
         Thread.sleep(1);
