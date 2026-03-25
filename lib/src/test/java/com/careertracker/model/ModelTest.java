@@ -190,6 +190,18 @@ class ModelTest {
   }
 
   /**
+   * Tests User.equals() with same id but different non-null usernames returns false.
+   */
+  @Test
+  void user_equals_differentUsername_sameId_returnsFalse() {
+    User u1 = new User("alice", "pw", "a@x.com");
+    u1.setId(5);
+    User u2 = new User("bob", "pw", "b@x.com");
+    u2.setId(5);
+    assertNotEquals(u1, u2);
+  }
+
+  /**
    * Tests User.hashCode() with null username returns 0.
    */
   @Test
