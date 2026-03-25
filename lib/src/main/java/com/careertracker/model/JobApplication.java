@@ -29,6 +29,9 @@ public class JobApplication extends BaseEntity {
   /** Current status of the application. */
   private ApplicationStatus status;
 
+  /** Platform where the application was submitted (e.g., LinkedIn, Indeed). */
+  private String applicationPlatform;
+
   /**
    * Default constructor with PENDING status.
    */
@@ -136,6 +139,24 @@ public class JobApplication extends BaseEntity {
   }
 
   /**
+   * Returns the application platform.
+   *
+   * @return applicationPlatform
+   */
+  public String getApplicationPlatform() {
+    return applicationPlatform;
+  }
+
+  /**
+   * Sets the application platform.
+   *
+   * @param applicationPlatform the platform
+   */
+  public void setApplicationPlatform(String applicationPlatform) {
+    this.applicationPlatform = applicationPlatform;
+  }
+
+  /**
    * Returns string representation of this job application.
    *
    * @return string representation
@@ -145,7 +166,8 @@ public class JobApplication extends BaseEntity {
     return "JobApplication{id=" + getId()
         + ", company='" + companyName
         + "', position='" + position
-        + "', status=" + status + "}";
+        + "', status=" + status
+        + ", platform='" + applicationPlatform + "'}";
   }
 
   /**
