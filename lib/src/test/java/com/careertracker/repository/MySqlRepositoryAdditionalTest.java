@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import com.careertracker.model.Skill;
 import com.careertracker.model.SkillLevel;
@@ -437,5 +440,26 @@ class MySqlRepositoryAdditionalTest {
       ps.setString(1, data);
       ps.executeUpdate();
     }
+  }
+
+  /**
+   * closeQuietly with null — does not throw.
+   */
+  @Test
+  void closeQuietly_nullConnection_doesNotThrow() {
+    MySqlRepository.closeQuietly(null);
+  }
+
+  /**
+   * closeQuietly when conn.close() throws SQLException — logs warning, does not propagate.
+   *
+   * @throws Exception if mock setup fails
+   */
+  @Test
+  void closeQuietly_connectionThrowsOnClose_doesNotThrow() throws Exception {
+    Connection mockConn = mock(Connection.class);
+    doThrow(new SQLException("Mocked error")).when(mockConn).close();
+    MySqlRepository.closeQuietly(mockConn);
+    verify(mockConn).close();
   }
 }

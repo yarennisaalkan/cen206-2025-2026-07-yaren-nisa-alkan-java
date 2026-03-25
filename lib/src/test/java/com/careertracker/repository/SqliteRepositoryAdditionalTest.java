@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import com.careertracker.model.JobApplication;
 import com.careertracker.model.Skill;
@@ -443,5 +446,26 @@ class SqliteRepositoryAdditionalTest {
         Statement stmt = conn.createStatement()) {
       stmt.execute("DROP TABLE IF EXISTS " + tableName);
     }
+  }
+
+  /**
+   * closeQuietly with null — does not throw.
+   */
+  @Test
+  void closeQuietly_nullConnection_doesNotThrow() {
+    SqliteRepository.closeQuietly(null);
+  }
+
+  /**
+   * closeQuietly when conn.close() throws SQLException — logs warning, does not propagate.
+   *
+   * @throws Exception if mock setup fails
+   */
+  @Test
+  void closeQuietly_connectionThrowsOnClose_doesNotThrow() throws Exception {
+    Connection mockConn = mock(Connection.class);
+    doThrow(new SQLException("Mocked error")).when(mockConn).close();
+    SqliteRepository.closeQuietly(mockConn);
+    verify(mockConn).close();
   }
 }
