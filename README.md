@@ -34,6 +34,10 @@ It supports three swappable storage backends via the `IRepository<T>` pattern an
 | Ahmet Eren YUKSEL | Developer / Designer | ahmeteren_yuksel23@erdogan.edu.tr |
 | Dilruba TAN | Developer / Designer | dilruba_tan23@erdogan.edu.tr |
 
+### Contributions
+
+* **Dilruba TAN**: Implemented Skill development features and added Doxygen documentation.
+
 ## Releases
 
 - [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/releases/latest)
