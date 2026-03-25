@@ -145,9 +145,12 @@ public final class App {
    *
    * <p>Navigation priority:</p>
    * <ol>
-   *   <li>JLine3 system terminal — arrow-key navigation via {@link JLineMenuNavigator}</li>
    *   <li>Windows raw console via JNA — arrow-key navigation via
-   *       {@link RawInputMenuNavigator} (fallback when JLine3 produces a dumb terminal)</li>
+   *       {@link RawInputMenuNavigator} (preferred on Windows cmd.exe; JLine3+JANSI
+   *       creates a non-dumb terminal there but still cannot deliver per-keystroke
+   *       reads reliably)</li>
+   *   <li>JLine3 system terminal — arrow-key navigation via {@link JLineMenuNavigator}
+   *       (used when JNA raw mode is unavailable, e.g. non-Windows or piped stdin)</li>
    *   <li>Plain numbered-input menus — when neither raw-mode approach is available</li>
    * </ol>
    *
@@ -166,9 +169,9 @@ public final class App {
       LOGGER.warn("JLine3 terminal unavailable, using plain navigation: {}", e.getMessage());
     }
 
-    MenuNavigator navigator = buildNavigator(terminal, System.out);
+    MenuNavigator navigator = buildRawNavigator(System.in, System.out);
     if (navigator == null) {
-      navigator = buildRawNavigator(System.in, System.out);
+      navigator = buildNavigator(terminal, System.out);
     }
     try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
       run(new ConsoleHelper(scanner, System.out, navigator), System.in, System.out);

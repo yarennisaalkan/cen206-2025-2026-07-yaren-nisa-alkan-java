@@ -3,6 +3,7 @@ package com.careertracker;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -354,7 +355,32 @@ class AppTest {
     when(mockReader.read()).thenReturn(27, 13, -1);
     when(mockReader.read(anyLong())).thenReturn(91, 65);
 
+    // After priority swap rawNav is tried first; force it to fail so the
+    // JLine3 mock terminal is reached.
+    App.rawNavFactory = (in, out) -> { throw new IOException("not available"); };
     App.terminalFactory = () -> mockTerminal;
+    System.setIn(new ByteArrayInputStream("".getBytes()));
+    ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(capturedOut));
+    App.main(new String[0]);
+    assertTrue(capturedOut.toString().contains("Goodbye"));
+  }
+
+  /**
+   * Tests that {@code main()} uses a raw navigator directly when
+   * {@code buildRawNavigator} succeeds (priority-swap: raw before JLine3).
+   * Covers the {@code if (navigator == null)} false branch in {@code main()}.
+   *
+   * <p>The mock navigator returns {@code 4} (Exit) for every
+   * {@link MenuNavigator#select} call, so the AuthMenu loop exits
+   * immediately without any Scanner input.</p>
+   */
+  @Test
+  void main_rawNavSucceeds_appRunsToCompletion() {
+    MenuNavigator mockNav = mock(MenuNavigator.class);
+    when(mockNav.select(any(), any())).thenReturn(4); // AuthMenu Exit = option 4
+    App.rawNavFactory = (in, out) -> mockNav;
+    App.terminalFactory = () -> { throw new IOException("no terminal needed"); };
     System.setIn(new ByteArrayInputStream("".getBytes()));
     ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
     System.setOut(new PrintStream(capturedOut));
