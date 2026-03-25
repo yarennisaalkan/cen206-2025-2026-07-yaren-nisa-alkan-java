@@ -28,12 +28,15 @@ public class InterviewNote extends BaseEntity {
   /** Id of the associated job application. */
   private int applicationId;
 
+  /** Type of the interview (e.g., Technical, HR). */
+  private String interviewType;
+
   /**
    * Default constructor.
    */
   public InterviewNote() {
-<span class="fc" id="L35">    super();</span>
-<span class="fc" id="L36">  }</span>
+<span class="fc" id="L38">    super();</span>
+<span class="fc" id="L39">  }</span>
 
   /**
    * Convenience constructor.
@@ -46,13 +49,13 @@ public class InterviewNote extends BaseEntity {
    */
   public InterviewNote(String company, String questions, String notes,
       int applicationId, int userId) {
-<span class="fc" id="L49">    super();</span>
-<span class="fc" id="L50">    this.company = company;</span>
-<span class="fc" id="L51">    this.questions = questions;</span>
-<span class="fc" id="L52">    this.notes = notes;</span>
-<span class="fc" id="L53">    this.applicationId = applicationId;</span>
-<span class="fc" id="L54">    setUserId(userId);</span>
-<span class="fc" id="L55">  }</span>
+<span class="fc" id="L52">    super();</span>
+<span class="fc" id="L53">    this.company = company;</span>
+<span class="fc" id="L54">    this.questions = questions;</span>
+<span class="fc" id="L55">    this.notes = notes;</span>
+<span class="fc" id="L56">    this.applicationId = applicationId;</span>
+<span class="fc" id="L57">    setUserId(userId);</span>
+<span class="fc" id="L58">  }</span>
 
   /**
    * Returns the company name.
@@ -60,7 +63,7 @@ public class InterviewNote extends BaseEntity {
    * @return company name
    */
   public String getCompany() {
-<span class="fc" id="L63">    return company;</span>
+<span class="fc" id="L66">    return company;</span>
   }
 
   /**
@@ -69,8 +72,8 @@ public class InterviewNote extends BaseEntity {
    * @param company the company name
    */
   public void setCompany(String company) {
-<span class="fc" id="L72">    this.company = company;</span>
-<span class="fc" id="L73">  }</span>
+<span class="fc" id="L75">    this.company = company;</span>
+<span class="fc" id="L76">  }</span>
 
   /**
    * Returns the interview questions.
@@ -78,7 +81,7 @@ public class InterviewNote extends BaseEntity {
    * @return questions
    */
   public String getQuestions() {
-<span class="fc" id="L81">    return questions;</span>
+<span class="fc" id="L84">    return questions;</span>
   }
 
   /**
@@ -87,8 +90,8 @@ public class InterviewNote extends BaseEntity {
    * @param questions the interview questions
    */
   public void setQuestions(String questions) {
-<span class="fc" id="L90">    this.questions = questions;</span>
-<span class="fc" id="L91">  }</span>
+<span class="fc" id="L93">    this.questions = questions;</span>
+<span class="fc" id="L94">  }</span>
 
   /**
    * Returns personal notes.
@@ -96,7 +99,7 @@ public class InterviewNote extends BaseEntity {
    * @return notes
    */
   public String getNotes() {
-<span class="fc" id="L99">    return notes;</span>
+<span class="fc" id="L102">    return notes;</span>
   }
 
   /**
@@ -105,8 +108,8 @@ public class InterviewNote extends BaseEntity {
    * @param notes the personal notes
    */
   public void setNotes(String notes) {
-<span class="fc" id="L108">    this.notes = notes;</span>
-<span class="fc" id="L109">  }</span>
+<span class="fc" id="L111">    this.notes = notes;</span>
+<span class="fc" id="L112">  }</span>
 
   /**
    * Returns the associated job application id.
@@ -114,7 +117,7 @@ public class InterviewNote extends BaseEntity {
    * @return applicationId
    */
   public int getApplicationId() {
-<span class="fc" id="L117">    return applicationId;</span>
+<span class="fc" id="L120">    return applicationId;</span>
   }
 
   /**
@@ -123,8 +126,26 @@ public class InterviewNote extends BaseEntity {
    * @param applicationId the job application id
    */
   public void setApplicationId(int applicationId) {
-<span class="fc" id="L126">    this.applicationId = applicationId;</span>
-<span class="fc" id="L127">  }</span>
+<span class="fc" id="L129">    this.applicationId = applicationId;</span>
+<span class="fc" id="L130">  }</span>
+
+  /**
+   * Returns the interview type.
+   *
+   * @return interviewType
+   */
+  public String getInterviewType() {
+<span class="fc" id="L138">    return interviewType;</span>
+  }
+
+  /**
+   * Sets the interview type.
+   *
+   * @param interviewType the interview type
+   */
+  public void setInterviewType(String interviewType) {
+<span class="fc" id="L147">    this.interviewType = interviewType;</span>
+<span class="fc" id="L148">  }</span>
 
   /**
    * Returns string representation.
@@ -133,7 +154,9 @@ public class InterviewNote extends BaseEntity {
    */
   @Override
   public String toString() {
-<span class="fc" id="L136">    return &quot;InterviewNote{id=&quot; + getId() + &quot;, company='&quot; + company + &quot;'}&quot;;</span>
+<span class="fc" id="L157">    return &quot;InterviewNote{id=&quot; + getId() </span>
+        + &quot;, company='&quot; + company 
+        + &quot;', type='&quot; + interviewType + &quot;'}&quot;;
   }
 
   /**
@@ -144,7 +167,7 @@ public class InterviewNote extends BaseEntity {
    */
   @Override
   public boolean equals(Object obj) {
-<span class="fc" id="L147">    return super.equals(obj);</span>
+<span class="fc" id="L170">    return super.equals(obj);</span>
   }
 
   /**
@@ -154,7 +177,7 @@ public class InterviewNote extends BaseEntity {
    */
   @Override
   public int hashCode() {
-<span class="fc" id="L157">    return super.hashCode();</span>
+<span class="fc" id="L180">    return super.hashCode();</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

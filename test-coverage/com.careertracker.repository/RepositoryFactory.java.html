@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RepositoryFactory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.repository</a> &gt; <span class="el_source">RepositoryFactory.java</span></div><h1>RepositoryFactory.java</h1><pre class="source lang-java linenums">/**
+ * @file RepositoryFactory.java
+ * @brief Factory that returns the correct IRepository implementation based on the active StorageBackend from StorageConfig.
+ */
+package com.careertracker.repository;
+
+import com.careertracker.config.StorageBackend;
+import com.careertracker.config.StorageConfig;
+import com.careertracker.model.BaseEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Factory that returns the correct {@link IRepository} implementation
+ * based on the active {@link StorageBackend} from {@link StorageConfig}.
+ *
+ * &lt;p&gt;This implements the Factory Method pattern (Creational).
+ * Switching storage at runtime requires only a {@link StorageConfig} change —
+ * no modification of this class for existing backends (Open/Closed Principle).&lt;/p&gt;
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public final class RepositoryFactory {
+
+  /** Logger instance. */
+<span class="fc" id="L27">  private static final Logger LOGGER = LoggerFactory.getLogger(RepositoryFactory.class);</span>
+
+  /** Default SQLite database file path. */
+  private static final String SQLITE_URL = &quot;jdbc:sqlite:data/careertracker.db&quot;;
+
+  /** MySQL JDBC URL — overridable in tests via package-private access. */
+<span class="fc" id="L33">  static String mysqlUrl = MySqlRepository.DEFAULT_URL;</span>
+
+  /** MySQL username — overridable in tests via package-private access. */
+<span class="fc" id="L36">  static String mysqlUser = &quot;root&quot;;</span>
+
+  /** MySQL password — overridable in tests via package-private access. */
+<span class="fc" id="L39">  static String mysqlPassword = &quot;careertracker&quot;;</span>
+
+  /**
+   * Private constructor — utility class.
+   */
+  private RepositoryFactory() {
+  }
+
+  /**
+   * Creates and returns an {@link IRepository} for the given entity class,
+   * using the currently active storage backend.
+   *
+   * @param entityClass the entity class (generic type T extends BaseEntity)
+   * @return the correct IRepository implementation
+   * @throws RepositoryException if backend initialisation fails
+   */
+  public static &lt;T extends BaseEntity&gt; IRepository&lt;T&gt; create(Class&lt;T&gt; entityClass)
+      throws RepositoryException {
+<span class="fc" id="L57">    StorageBackend backend = StorageConfig.getActiveBackend();</span>
+<span class="fc" id="L58">    LOGGER.info(&quot;Creating repository for {} using backend={}&quot;, entityClass.getSimpleName(), backend);</span>
+<span class="fc bfc" id="L59" title="All 3 branches covered.">    return switch (backend) {</span>
+<span class="fc" id="L60">      case BINARY -&gt; new BinaryRepository&lt;&gt;(entityClass);</span>
+<span class="fc" id="L61">      case SQLITE -&gt; new SqliteRepository&lt;&gt;(entityClass, SQLITE_URL);</span>
+<span class="fc" id="L62">      case MYSQL  -&gt; createMysqlRepository(entityClass);</span>
+    };
+  }
+
+  /**
+   * Creates a MySQL repository, falling back to BINARY if MySQL is unreachable.
+   *
+   * @param entityClass entity class (generic type T extends BaseEntity)
+   * @return MySQL or fallback Binary repository
+   * @throws RepositoryException if both MySQL and fallback fail
+   */
+  private static &lt;T extends BaseEntity&gt; IRepository&lt;T&gt; createMysqlRepository(
+      Class&lt;T&gt; entityClass) throws RepositoryException {
+    try {
+<span class="fc" id="L76">      return new MySqlRepository&lt;&gt;(entityClass, mysqlUrl, mysqlUser, mysqlPassword);</span>
+<span class="fc" id="L77">    } catch (RepositoryException e) {</span>
+<span class="fc" id="L78">      LOGGER.error(&quot;MySQL unreachable: {}. Falling back to BINARY.&quot;, e.getMessage());</span>
+<span class="fc" id="L79">      return new BinaryRepository&lt;&gt;(entityClass);</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
