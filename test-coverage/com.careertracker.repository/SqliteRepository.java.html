@@ -67,14 +67,22 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
 <span class="fc" id="L67">    String sql = &quot;CREATE TABLE IF NOT EXISTS &quot; + tableName</span>
         + &quot; (id INTEGER PRIMARY KEY AUTOINCREMENT,&quot;
         + &quot; data TEXT NOT NULL)&quot;;
-<span class="fc" id="L70">    try (Connection conn = DriverManager.getConnection(jdbcUrl);</span>
-<span class="fc" id="L71">        Statement stmt = conn.createStatement()) {</span>
-<span class="fc" id="L72">      stmt.execute(sql);</span>
-<span class="fc" id="L73">      LOGGER.debug(&quot;Table '{}' ensured in SQLite.&quot;, tableName);</span>
-<span class="fc" id="L74">    } catch (SQLException e) {</span>
-<span class="fc" id="L75">      throw new RepositoryException(&quot;Failed to create table: &quot; + tableName, e);</span>
-<span class="fc" id="L76">    }</span>
-<span class="fc" id="L77">  }</span>
+<span class="fc" id="L70">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L72">      conn = DriverManager.getConnection(jdbcUrl);</span>
+<span class="fc" id="L73">      Statement stmt = conn.createStatement();</span>
+      try {
+<span class="fc" id="L75">        stmt.execute(sql);</span>
+<span class="fc" id="L76">        LOGGER.debug(&quot;Table '{}' ensured in SQLite.&quot;, tableName);</span>
+      } finally {
+<span class="fc" id="L78">        stmt.close();</span>
+      }
+<span class="fc" id="L80">    } catch (SQLException e) {</span>
+<span class="fc" id="L81">      throw new RepositoryException(&quot;Failed to create table: &quot; + tableName, e);</span>
+    } finally {
+<span class="fc" id="L83">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L85">  }</span>
 
   /**
    * Saves an entity by serializing its fields to a simple key=value text format.
@@ -84,21 +92,36 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    */
   @Override
   public void save(T entity) throws RepositoryException {
-<span class="fc" id="L87">    String sql = &quot;INSERT INTO &quot; + tableName + &quot; (data) VALUES (?)&quot;;</span>
-<span class="fc" id="L88">    try (Connection conn = DriverManager.getConnection(jdbcUrl);</span>
-<span class="fc" id="L89">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L90">      ps.setString(1, serializeToText(entity));</span>
-<span class="fc" id="L91">      ps.executeUpdate();</span>
-<span class="fc" id="L92">      try (Statement idStmt = conn.createStatement();</span>
-<span class="fc" id="L93">          ResultSet rs = idStmt.executeQuery(&quot;SELECT last_insert_rowid()&quot;)) {</span>
-<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (rs.next()) {</span>
-<span class="fc" id="L95">          entity.setId(rs.getInt(1));</span>
+<span class="fc" id="L95">    String sql = &quot;INSERT INTO &quot; + tableName + &quot; (data) VALUES (?)&quot;;</span>
+<span class="fc" id="L96">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L98">      conn = DriverManager.getConnection(jdbcUrl);</span>
+<span class="fc" id="L99">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L101">        ps.setString(1, serializeToText(entity));</span>
+<span class="fc" id="L102">        ps.executeUpdate();</span>
+<span class="fc" id="L103">        Statement idStmt = conn.createStatement();</span>
+        try {
+<span class="fc" id="L105">          ResultSet rs = idStmt.executeQuery(&quot;SELECT last_insert_rowid()&quot;);</span>
+          try {
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (rs.next()) {</span>
+<span class="fc" id="L108">              entity.setId(rs.getInt(1));</span>
+            }
+          } finally {
+<span class="fc" id="L111">            rs.close();</span>
+          }
+        } finally {
+<span class="fc" id="L114">          idStmt.close();</span>
         }
+      } finally {
+<span class="fc" id="L117">        ps.close();</span>
       }
-<span class="fc" id="L98">    } catch (SQLException | IllegalAccessException e) {</span>
-<span class="fc" id="L99">      throw new RepositoryException(&quot;SQLite save failed for &quot; + tableName, e);</span>
-<span class="fc" id="L100">    }</span>
-<span class="fc" id="L101">  }</span>
+<span class="fc" id="L119">    } catch (SQLException | IllegalAccessException e) {</span>
+<span class="fc" id="L120">      throw new RepositoryException(&quot;SQLite save failed for &quot; + tableName, e);</span>
+    } finally {
+<span class="fc" id="L122">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L124">  }</span>
 
   /**
    * Finds an entity by id.
@@ -109,21 +132,32 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    */
   @Override
   public T findById(int id) throws RepositoryException {
-<span class="fc" id="L112">    String sql = &quot;SELECT id, data FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
-<span class="fc" id="L113">    try (Connection conn = DriverManager.getConnection(jdbcUrl);</span>
-<span class="fc" id="L114">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L115">      ps.setInt(1, id);</span>
-<span class="fc" id="L116">      try (ResultSet rs = ps.executeQuery()) {</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (rs.next()) {</span>
-<span class="fc" id="L118">          T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
-<span class="fc" id="L119">          entity.setId(rs.getInt(&quot;id&quot;));</span>
-<span class="fc" id="L120">          return entity;</span>
+<span class="fc" id="L135">    String sql = &quot;SELECT id, data FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
+<span class="fc" id="L136">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L138">      conn = DriverManager.getConnection(jdbcUrl);</span>
+<span class="fc" id="L139">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L141">        ps.setInt(1, id);</span>
+<span class="fc" id="L142">        ResultSet rs = ps.executeQuery();</span>
+        try {
+<span class="fc bfc" id="L144" title="All 2 branches covered.">          if (rs.next()) {</span>
+<span class="fc" id="L145">            T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
+<span class="fc" id="L146">            entity.setId(rs.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L147">            return entity;</span>
+          }
+        } finally {
+<span class="fc" id="L150">          rs.close();</span>
         }
-<span class="pc bpc" id="L122" title="1 of 2 branches missed.">      }</span>
-<span class="pc bpc" id="L123" title="2 of 4 branches missed.">    } catch (SQLException e) {</span>
-<span class="fc" id="L124">      throw new RepositoryException(&quot;SQLite findById failed for id=&quot; + id, e);</span>
-<span class="fc" id="L125">    }</span>
-<span class="fc" id="L126">    return null;</span>
+      } finally {
+<span class="fc" id="L153">        ps.close();</span>
+      }
+<span class="fc" id="L155">    } catch (SQLException e) {</span>
+<span class="fc" id="L156">      throw new RepositoryException(&quot;SQLite findById failed for id=&quot; + id, e);</span>
+    } finally {
+<span class="fc" id="L158">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L160">    return null;</span>
   }
 
   /**
@@ -134,20 +168,32 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    */
   @Override
   public List&lt;T&gt; findAll() throws RepositoryException {
-<span class="fc" id="L137">    List&lt;T&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L138">    String sql = &quot;SELECT id, data FROM &quot; + tableName;</span>
-<span class="fc" id="L139">    try (Connection conn = DriverManager.getConnection(jdbcUrl);</span>
-<span class="fc" id="L140">        Statement stmt = conn.createStatement();</span>
-<span class="fc" id="L141">        ResultSet rs = stmt.executeQuery(sql)) {</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">      while (rs.next()) {</span>
-<span class="fc" id="L143">        T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
-<span class="fc" id="L144">        entity.setId(rs.getInt(&quot;id&quot;));</span>
-<span class="fc" id="L145">        result.add(entity);</span>
-<span class="fc" id="L146">      }</span>
-<span class="fc" id="L147">    } catch (SQLException e) {</span>
-<span class="fc" id="L148">      throw new RepositoryException(&quot;SQLite findAll failed for &quot; + tableName, e);</span>
-<span class="fc" id="L149">    }</span>
-<span class="fc" id="L150">    return result;</span>
+<span class="fc" id="L171">    List&lt;T&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L172">    String sql = &quot;SELECT id, data FROM &quot; + tableName;</span>
+<span class="fc" id="L173">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L175">      conn = DriverManager.getConnection(jdbcUrl);</span>
+<span class="fc" id="L176">      Statement stmt = conn.createStatement();</span>
+      try {
+<span class="fc" id="L178">        ResultSet rs = stmt.executeQuery(sql);</span>
+        try {
+<span class="fc bfc" id="L180" title="All 2 branches covered.">          while (rs.next()) {</span>
+<span class="fc" id="L181">            T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
+<span class="fc" id="L182">            entity.setId(rs.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L183">            result.add(entity);</span>
+<span class="fc" id="L184">          }</span>
+        } finally {
+<span class="fc" id="L186">          rs.close();</span>
+        }
+      } finally {
+<span class="fc" id="L189">        stmt.close();</span>
+      }
+<span class="fc" id="L191">    } catch (SQLException e) {</span>
+<span class="fc" id="L192">      throw new RepositoryException(&quot;SQLite findAll failed for &quot; + tableName, e);</span>
+    } finally {
+<span class="fc" id="L194">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L196">    return result;</span>
   }
 
   /**
@@ -158,19 +204,27 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    */
   @Override
   public void update(T entity) throws RepositoryException {
-<span class="fc" id="L161">    String sql = &quot;UPDATE &quot; + tableName + &quot; SET data = ? WHERE id = ?&quot;;</span>
-<span class="fc" id="L162">    try (Connection conn = DriverManager.getConnection(jdbcUrl);</span>
-<span class="fc" id="L163">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L164">      ps.setString(1, serializeToText(entity));</span>
-<span class="fc" id="L165">      ps.setInt(2, entity.getId());</span>
-<span class="fc" id="L166">      int rows = ps.executeUpdate();</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">      if (rows == 0) {</span>
-<span class="fc" id="L168">        throw new RepositoryException(&quot;Entity not found for update: id=&quot; + entity.getId());</span>
+<span class="fc" id="L207">    String sql = &quot;UPDATE &quot; + tableName + &quot; SET data = ? WHERE id = ?&quot;;</span>
+<span class="fc" id="L208">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L210">      conn = DriverManager.getConnection(jdbcUrl);</span>
+<span class="fc" id="L211">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L213">        ps.setString(1, serializeToText(entity));</span>
+<span class="fc" id="L214">        ps.setInt(2, entity.getId());</span>
+<span class="fc" id="L215">        int rows = ps.executeUpdate();</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        if (rows == 0) {</span>
+<span class="fc" id="L217">          throw new RepositoryException(&quot;Entity not found for update: id=&quot; + entity.getId());</span>
+        }
+      } finally {
+<span class="fc" id="L220">        ps.close();</span>
       }
-<span class="fc" id="L170">    } catch (SQLException | IllegalAccessException e) {</span>
-<span class="fc" id="L171">      throw new RepositoryException(&quot;SQLite update failed for id=&quot; + entity.getId(), e);</span>
-<span class="fc" id="L172">    }</span>
-<span class="fc" id="L173">  }</span>
+<span class="fc" id="L222">    } catch (SQLException | IllegalAccessException e) {</span>
+<span class="fc" id="L223">      throw new RepositoryException(&quot;SQLite update failed for id=&quot; + entity.getId(), e);</span>
+    } finally {
+<span class="fc" id="L225">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L227">  }</span>
 
   /**
    * Deletes an entity by id.
@@ -180,18 +234,43 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    */
   @Override
   public void delete(int id) throws RepositoryException {
-<span class="fc" id="L183">    String sql = &quot;DELETE FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
-<span class="fc" id="L184">    try (Connection conn = DriverManager.getConnection(jdbcUrl);</span>
-<span class="fc" id="L185">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L186">      ps.setInt(1, id);</span>
-<span class="fc" id="L187">      int rows = ps.executeUpdate();</span>
-<span class="fc bfc" id="L188" title="All 2 branches covered.">      if (rows == 0) {</span>
-<span class="fc" id="L189">        throw new RepositoryException(&quot;Entity not found for delete: id=&quot; + id);</span>
+<span class="fc" id="L237">    String sql = &quot;DELETE FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
+<span class="fc" id="L238">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L240">      conn = DriverManager.getConnection(jdbcUrl);</span>
+<span class="fc" id="L241">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L243">        ps.setInt(1, id);</span>
+<span class="fc" id="L244">        int rows = ps.executeUpdate();</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (rows == 0) {</span>
+<span class="fc" id="L246">          throw new RepositoryException(&quot;Entity not found for delete: id=&quot; + id);</span>
+        }
+      } finally {
+<span class="fc" id="L249">        ps.close();</span>
       }
-<span class="fc" id="L191">    } catch (SQLException e) {</span>
-<span class="fc" id="L192">      throw new RepositoryException(&quot;SQLite delete failed for id=&quot; + id, e);</span>
-<span class="fc" id="L193">    }</span>
-<span class="fc" id="L194">  }</span>
+<span class="fc" id="L251">    } catch (SQLException e) {</span>
+<span class="fc" id="L252">      throw new RepositoryException(&quot;SQLite delete failed for id=&quot; + id, e);</span>
+    } finally {
+<span class="fc" id="L254">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L256">  }</span>
+
+  /**
+   * Closes a Connection silently, logging any SQLException instead of rethrowing.
+   *
+   * &lt;p&gt;Package-private for unit-test access.&lt;/p&gt;
+   *
+   * @param conn the connection to close (may be null)
+   */
+  static void closeQuietly(Connection conn) {
+<span class="fc bfc" id="L266" title="All 2 branches covered.">    if (conn != null) {</span>
+      try {
+<span class="fc" id="L268">        conn.close();</span>
+<span class="fc" id="L269">      } catch (SQLException e) {</span>
+<span class="fc" id="L270">        LOGGER.warn(&quot;Failed to close connection&quot;, e);</span>
+<span class="fc" id="L271">      }</span>
+    }
+<span class="fc" id="L273">  }</span>
 
   /**
    * Serializes entity fields to a simple &quot;field=value;&quot; text format.
@@ -201,18 +280,18 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    * @throws IllegalAccessException if reflection access fails
    */
   private String serializeToText(T entity) throws IllegalAccessException {
-<span class="fc" id="L204">    StringBuilder sb = new StringBuilder();</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
-<span class="fc bfc" id="L206" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (Modifier.isStatic(field.getModifiers())) {</span>
-<span class="fc" id="L208">          continue;</span>
+<span class="fc" id="L283">    StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        if (Modifier.isStatic(field.getModifiers())) {</span>
+<span class="fc" id="L287">          continue;</span>
         }
-<span class="fc" id="L210">        field.setAccessible(true);</span>
-<span class="fc" id="L211">        Object val = field.get(entity);</span>
-<span class="fc" id="L212">        sb.append(field.getName()).append(&quot;=&quot;).append(val).append(&quot;;&quot;);</span>
+<span class="fc" id="L289">        field.setAccessible(true);</span>
+<span class="fc" id="L290">        Object val = field.get(entity);</span>
+<span class="fc" id="L291">        sb.append(field.getName()).append(&quot;=&quot;).append(val).append(&quot;;&quot;);</span>
       }
     }
-<span class="fc" id="L215">    return sb.toString();</span>
+<span class="fc" id="L294">    return sb.toString();</span>
   }
 
   /**
@@ -224,22 +303,22 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    */
   private T deserializeFromText(String data) throws RepositoryException {
     try {
-<span class="fc" id="L227">      T entity = entityClass.getDeclaredConstructor().newInstance();</span>
-<span class="fc bfc" id="L228" title="All 2 branches covered.">      for (String part : data.split(&quot;;&quot;)) {</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (part.isEmpty()) {</span>
-<span class="fc" id="L230">          continue;</span>
+<span class="fc" id="L306">      T entity = entityClass.getDeclaredConstructor().newInstance();</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">      for (String part : data.split(&quot;;&quot;)) {</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        if (part.isEmpty()) {</span>
+<span class="fc" id="L309">          continue;</span>
         }
-<span class="fc" id="L232">        int eq = part.indexOf('=');</span>
-<span class="fc bfc" id="L233" title="All 2 branches covered.">        if (eq &lt; 0) {</span>
-<span class="fc" id="L234">          continue;</span>
+<span class="fc" id="L311">        int eq = part.indexOf('=');</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">        if (eq &lt; 0) {</span>
+<span class="fc" id="L313">          continue;</span>
         }
-<span class="fc" id="L236">        String fieldName = part.substring(0, eq);</span>
-<span class="fc" id="L237">        String value = part.substring(eq + 1);</span>
-<span class="fc" id="L238">        setFieldValue(entity, fieldName, value);</span>
+<span class="fc" id="L315">        String fieldName = part.substring(0, eq);</span>
+<span class="fc" id="L316">        String value = part.substring(eq + 1);</span>
+<span class="fc" id="L317">        setFieldValue(entity, fieldName, value);</span>
       }
-<span class="fc" id="L240">      return entity;</span>
-<span class="fc" id="L241">    } catch (ReflectiveOperationException e) {</span>
-<span class="fc" id="L242">      throw new RepositoryException(&quot;Failed to deserialize entity&quot;, e);</span>
+<span class="fc" id="L319">      return entity;</span>
+<span class="fc" id="L320">    } catch (ReflectiveOperationException e) {</span>
+<span class="fc" id="L321">      throw new RepositoryException(&quot;Failed to deserialize entity&quot;, e);</span>
     }
   }
 
@@ -251,20 +330,20 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
    * @param value     the string value to convert and set
    */
   private void setFieldValue(T entity, String fieldName, String value) {
-<span class="fc bfc" id="L254" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
-<span class="fc bfc" id="L255" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
-<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (field.getName().equals(fieldName)) {</span>
-<span class="fc" id="L257">          field.setAccessible(true);</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
+<span class="fc bfc" id="L334" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
+<span class="fc bfc" id="L335" title="All 2 branches covered.">        if (field.getName().equals(fieldName)) {</span>
+<span class="fc" id="L336">          field.setAccessible(true);</span>
           try {
-<span class="fc" id="L259">            setTypedValue(entity, field, value);</span>
-<span class="fc" id="L260">          } catch (IllegalAccessException | IllegalArgumentException e) {</span>
-<span class="fc" id="L261">            LOGGER.warn(&quot;Could not set field {}: {}&quot;, fieldName, e.getMessage());</span>
-<span class="fc" id="L262">          }</span>
-<span class="fc" id="L263">          return;</span>
+<span class="fc" id="L338">            setTypedValue(entity, field, value);</span>
+<span class="fc" id="L339">          } catch (IllegalAccessException | IllegalArgumentException e) {</span>
+<span class="fc" id="L340">            LOGGER.warn(&quot;Could not set field {}: {}&quot;, fieldName, e.getMessage());</span>
+<span class="fc" id="L341">          }</span>
+<span class="fc" id="L342">          return;</span>
         }
       }
     }
-<span class="fc" id="L267">  }</span>
+<span class="fc" id="L346">  }</span>
 
   /**
    * Converts a string value to the appropriate field type and sets it.
@@ -277,28 +356,28 @@ public class SqliteRepository&lt;T extends BaseEntity&gt; implements IRepository
   @SuppressWarnings({&quot;unchecked&quot;, &quot;rawtypes&quot;})
   private void setTypedValue(T entity, Field field, String value)
       throws IllegalAccessException {
-<span class="fc bfc" id="L280" title="All 2 branches covered.">    if (&quot;null&quot;.equals(value)) {</span>
-<span class="fc" id="L281">      field.set(entity, null);</span>
-<span class="fc" id="L282">      return;</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">    if (&quot;null&quot;.equals(value)) {</span>
+<span class="fc" id="L360">      field.set(entity, null);</span>
+<span class="fc" id="L361">      return;</span>
     }
-<span class="fc" id="L284">    Class&lt;?&gt; type = field.getType();</span>
-<span class="fc bfc" id="L285" title="All 4 branches covered.">    if (type == int.class || type == Integer.class) {</span>
-<span class="fc" id="L286">      field.set(entity, Integer.parseInt(value));</span>
-<span class="fc bfc" id="L287" title="All 4 branches covered.">    } else if (type == long.class || type == Long.class) {</span>
-<span class="fc" id="L288">      field.set(entity, Long.parseLong(value));</span>
-<span class="fc bfc" id="L289" title="All 4 branches covered.">    } else if (type == double.class || type == Double.class) {</span>
-<span class="fc" id="L290">      field.set(entity, Double.parseDouble(value));</span>
-<span class="fc bfc" id="L291" title="All 4 branches covered.">    } else if (type == boolean.class || type == Boolean.class) {</span>
-<span class="fc" id="L292">      field.set(entity, Boolean.parseBoolean(value));</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">    } else if (type == LocalDate.class) {</span>
-<span class="fc" id="L294">      field.set(entity, LocalDate.parse(value));</span>
-<span class="fc bfc" id="L295" title="All 2 branches covered.">    } else if (type == LocalDateTime.class) {</span>
-<span class="fc" id="L296">      field.set(entity, LocalDateTime.parse(value));</span>
-<span class="fc bfc" id="L297" title="All 2 branches covered.">    } else if (type.isEnum()) {</span>
-<span class="fc" id="L298">      field.set(entity, Enum.valueOf((Class&lt;Enum&gt;) type, value));</span>
+<span class="fc" id="L363">    Class&lt;?&gt; type = field.getType();</span>
+<span class="fc bfc" id="L364" title="All 4 branches covered.">    if (type == int.class || type == Integer.class) {</span>
+<span class="fc" id="L365">      field.set(entity, Integer.parseInt(value));</span>
+<span class="fc bfc" id="L366" title="All 4 branches covered.">    } else if (type == long.class || type == Long.class) {</span>
+<span class="fc" id="L367">      field.set(entity, Long.parseLong(value));</span>
+<span class="fc bfc" id="L368" title="All 4 branches covered.">    } else if (type == double.class || type == Double.class) {</span>
+<span class="fc" id="L369">      field.set(entity, Double.parseDouble(value));</span>
+<span class="fc bfc" id="L370" title="All 4 branches covered.">    } else if (type == boolean.class || type == Boolean.class) {</span>
+<span class="fc" id="L371">      field.set(entity, Boolean.parseBoolean(value));</span>
+<span class="fc bfc" id="L372" title="All 2 branches covered.">    } else if (type == LocalDate.class) {</span>
+<span class="fc" id="L373">      field.set(entity, LocalDate.parse(value));</span>
+<span class="fc bfc" id="L374" title="All 2 branches covered.">    } else if (type == LocalDateTime.class) {</span>
+<span class="fc" id="L375">      field.set(entity, LocalDateTime.parse(value));</span>
+<span class="fc bfc" id="L376" title="All 2 branches covered.">    } else if (type.isEnum()) {</span>
+<span class="fc" id="L377">      field.set(entity, Enum.valueOf((Class&lt;Enum&gt;) type, value));</span>
     } else {
-<span class="fc" id="L300">      field.set(entity, value);</span>
+<span class="fc" id="L379">      field.set(entity, value);</span>
     }
-<span class="fc" id="L302">  }</span>
+<span class="fc" id="L381">  }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

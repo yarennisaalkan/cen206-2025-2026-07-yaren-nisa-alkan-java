@@ -83,13 +83,21 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
 <span class="fc" id="L83">    String sql = &quot;CREATE TABLE IF NOT EXISTS &quot; + tableName</span>
         + &quot; (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,&quot;
         + &quot; data TEXT NOT NULL)&quot;;
-<span class="fc" id="L86">    try (Connection conn = getConnection();</span>
-<span class="fc" id="L87">        Statement stmt = conn.createStatement()) {</span>
-<span class="fc" id="L88">      stmt.execute(sql);</span>
-<span class="fc" id="L89">    } catch (SQLException e) {</span>
-<span class="fc" id="L90">      throw new RepositoryException(&quot;Failed to create MySQL table: &quot; + tableName, e);</span>
-<span class="fc" id="L91">    }</span>
-<span class="fc" id="L92">  }</span>
+<span class="fc" id="L86">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L88">      conn = getConnection();</span>
+<span class="fc" id="L89">      Statement stmt = conn.createStatement();</span>
+      try {
+<span class="fc" id="L91">        stmt.execute(sql);</span>
+      } finally {
+<span class="fc" id="L93">        stmt.close();</span>
+      }
+<span class="fc" id="L95">    } catch (SQLException e) {</span>
+<span class="fc" id="L96">      throw new RepositoryException(&quot;Failed to create MySQL table: &quot; + tableName, e);</span>
+    } finally {
+<span class="fc" id="L98">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L100">  }</span>
 
   /**
    * Opens a JDBC connection.
@@ -98,7 +106,7 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    * @throws SQLException if connection fails
    */
   private Connection getConnection() throws SQLException {
-<span class="fc" id="L101">    return DriverManager.getConnection(jdbcUrl, dbUser, dbPassword);</span>
+<span class="fc" id="L109">    return DriverManager.getConnection(jdbcUrl, dbUser, dbPassword);</span>
   }
 
   /**
@@ -109,21 +117,31 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    */
   @Override
   public void save(T entity) throws RepositoryException {
-<span class="fc" id="L112">    String sql = &quot;INSERT INTO &quot; + tableName + &quot; (data) VALUES (?)&quot;;</span>
-<span class="fc" id="L113">    try (Connection conn = getConnection();</span>
-<span class="fc" id="L114">        PreparedStatement ps = conn.prepareStatement(sql,</span>
-            Statement.RETURN_GENERATED_KEYS)) {
-<span class="fc" id="L116">      ps.setString(1, serializeToText(entity));</span>
-<span class="fc" id="L117">      ps.executeUpdate();</span>
-<span class="fc" id="L118">      try (ResultSet rs = ps.getGeneratedKeys()) {</span>
-<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (rs.next()) {</span>
-<span class="fc" id="L120">          entity.setId(rs.getInt(1));</span>
+<span class="fc" id="L120">    String sql = &quot;INSERT INTO &quot; + tableName + &quot; (data) VALUES (?)&quot;;</span>
+<span class="fc" id="L121">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L123">      conn = getConnection();</span>
+<span class="fc" id="L124">      PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);</span>
+      try {
+<span class="fc" id="L126">        ps.setString(1, serializeToText(entity));</span>
+<span class="fc" id="L127">        ps.executeUpdate();</span>
+<span class="fc" id="L128">        ResultSet rs = ps.getGeneratedKeys();</span>
+        try {
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">          if (rs.next()) {</span>
+<span class="fc" id="L131">            entity.setId(rs.getInt(1));</span>
+          }
+        } finally {
+<span class="fc" id="L134">          rs.close();</span>
         }
+      } finally {
+<span class="fc" id="L137">        ps.close();</span>
       }
-<span class="fc" id="L123">    } catch (SQLException | IllegalAccessException e) {</span>
-<span class="fc" id="L124">      throw new RepositoryException(&quot;MySQL save failed for &quot; + tableName, e);</span>
-<span class="fc" id="L125">    }</span>
-<span class="fc" id="L126">  }</span>
+<span class="fc" id="L139">    } catch (SQLException | IllegalAccessException e) {</span>
+<span class="fc" id="L140">      throw new RepositoryException(&quot;MySQL save failed for &quot; + tableName, e);</span>
+    } finally {
+<span class="fc" id="L142">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L144">  }</span>
 
   /**
    * Finds entity by id.
@@ -134,21 +152,32 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    */
   @Override
   public T findById(int id) throws RepositoryException {
-<span class="fc" id="L137">    String sql = &quot;SELECT id, data FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
-<span class="fc" id="L138">    try (Connection conn = getConnection();</span>
-<span class="fc" id="L139">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L140">      ps.setInt(1, id);</span>
-<span class="fc" id="L141">      try (ResultSet rs = ps.executeQuery()) {</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (rs.next()) {</span>
-<span class="fc" id="L143">          T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
-<span class="fc" id="L144">          entity.setId(rs.getInt(&quot;id&quot;));</span>
-<span class="fc" id="L145">          return entity;</span>
+<span class="fc" id="L155">    String sql = &quot;SELECT id, data FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
+<span class="fc" id="L156">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L158">      conn = getConnection();</span>
+<span class="fc" id="L159">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L161">        ps.setInt(1, id);</span>
+<span class="fc" id="L162">        ResultSet rs = ps.executeQuery();</span>
+        try {
+<span class="fc bfc" id="L164" title="All 2 branches covered.">          if (rs.next()) {</span>
+<span class="fc" id="L165">            T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
+<span class="fc" id="L166">            entity.setId(rs.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L167">            return entity;</span>
+          }
+        } finally {
+<span class="fc" id="L170">          rs.close();</span>
         }
-<span class="pc bpc" id="L147" title="1 of 2 branches missed.">      }</span>
-<span class="pc bpc" id="L148" title="2 of 4 branches missed.">    } catch (SQLException e) {</span>
-<span class="fc" id="L149">      throw new RepositoryException(&quot;MySQL findById failed for id=&quot; + id, e);</span>
-<span class="fc" id="L150">    }</span>
-<span class="fc" id="L151">    return null;</span>
+      } finally {
+<span class="fc" id="L173">        ps.close();</span>
+      }
+<span class="fc" id="L175">    } catch (SQLException e) {</span>
+<span class="fc" id="L176">      throw new RepositoryException(&quot;MySQL findById failed for id=&quot; + id, e);</span>
+    } finally {
+<span class="fc" id="L178">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L180">    return null;</span>
   }
 
   /**
@@ -159,20 +188,32 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    */
   @Override
   public List&lt;T&gt; findAll() throws RepositoryException {
-<span class="fc" id="L162">    List&lt;T&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L163">    String sql = &quot;SELECT id, data FROM &quot; + tableName;</span>
-<span class="fc" id="L164">    try (Connection conn = getConnection();</span>
-<span class="fc" id="L165">        Statement stmt = conn.createStatement();</span>
-<span class="fc" id="L166">        ResultSet rs = stmt.executeQuery(sql)) {</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">      while (rs.next()) {</span>
-<span class="fc" id="L168">        T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
-<span class="fc" id="L169">        entity.setId(rs.getInt(&quot;id&quot;));</span>
-<span class="fc" id="L170">        result.add(entity);</span>
-<span class="fc" id="L171">      }</span>
-<span class="fc" id="L172">    } catch (SQLException e) {</span>
-<span class="fc" id="L173">      throw new RepositoryException(&quot;MySQL findAll failed for &quot; + tableName, e);</span>
-<span class="fc" id="L174">    }</span>
-<span class="fc" id="L175">    return result;</span>
+<span class="fc" id="L191">    List&lt;T&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L192">    String sql = &quot;SELECT id, data FROM &quot; + tableName;</span>
+<span class="fc" id="L193">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L195">      conn = getConnection();</span>
+<span class="fc" id="L196">      Statement stmt = conn.createStatement();</span>
+      try {
+<span class="fc" id="L198">        ResultSet rs = stmt.executeQuery(sql);</span>
+        try {
+<span class="fc bfc" id="L200" title="All 2 branches covered.">          while (rs.next()) {</span>
+<span class="fc" id="L201">            T entity = deserializeFromText(rs.getString(&quot;data&quot;));</span>
+<span class="fc" id="L202">            entity.setId(rs.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L203">            result.add(entity);</span>
+<span class="fc" id="L204">          }</span>
+        } finally {
+<span class="fc" id="L206">          rs.close();</span>
+        }
+      } finally {
+<span class="fc" id="L209">        stmt.close();</span>
+      }
+<span class="fc" id="L211">    } catch (SQLException e) {</span>
+<span class="fc" id="L212">      throw new RepositoryException(&quot;MySQL findAll failed for &quot; + tableName, e);</span>
+    } finally {
+<span class="fc" id="L214">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L216">    return result;</span>
   }
 
   /**
@@ -183,19 +224,27 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    */
   @Override
   public void update(T entity) throws RepositoryException {
-<span class="fc" id="L186">    String sql = &quot;UPDATE &quot; + tableName + &quot; SET data = ? WHERE id = ?&quot;;</span>
-<span class="fc" id="L187">    try (Connection conn = getConnection();</span>
-<span class="fc" id="L188">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L189">      ps.setString(1, serializeToText(entity));</span>
-<span class="fc" id="L190">      ps.setInt(2, entity.getId());</span>
-<span class="fc" id="L191">      int rows = ps.executeUpdate();</span>
-<span class="fc bfc" id="L192" title="All 2 branches covered.">      if (rows == 0) {</span>
-<span class="fc" id="L193">        throw new RepositoryException(&quot;Entity not found for update: id=&quot; + entity.getId());</span>
+<span class="fc" id="L227">    String sql = &quot;UPDATE &quot; + tableName + &quot; SET data = ? WHERE id = ?&quot;;</span>
+<span class="fc" id="L228">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L230">      conn = getConnection();</span>
+<span class="fc" id="L231">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L233">        ps.setString(1, serializeToText(entity));</span>
+<span class="fc" id="L234">        ps.setInt(2, entity.getId());</span>
+<span class="fc" id="L235">        int rows = ps.executeUpdate();</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        if (rows == 0) {</span>
+<span class="fc" id="L237">          throw new RepositoryException(&quot;Entity not found for update: id=&quot; + entity.getId());</span>
+        }
+      } finally {
+<span class="fc" id="L240">        ps.close();</span>
       }
-<span class="fc" id="L195">    } catch (SQLException | IllegalAccessException e) {</span>
-<span class="fc" id="L196">      throw new RepositoryException(&quot;MySQL update failed for id=&quot; + entity.getId(), e);</span>
-<span class="fc" id="L197">    }</span>
-<span class="fc" id="L198">  }</span>
+<span class="fc" id="L242">    } catch (SQLException | IllegalAccessException e) {</span>
+<span class="fc" id="L243">      throw new RepositoryException(&quot;MySQL update failed for id=&quot; + entity.getId(), e);</span>
+    } finally {
+<span class="fc" id="L245">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L247">  }</span>
 
   /**
    * Deletes an entity by id.
@@ -205,18 +254,43 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    */
   @Override
   public void delete(int id) throws RepositoryException {
-<span class="fc" id="L208">    String sql = &quot;DELETE FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
-<span class="fc" id="L209">    try (Connection conn = getConnection();</span>
-<span class="fc" id="L210">        PreparedStatement ps = conn.prepareStatement(sql)) {</span>
-<span class="fc" id="L211">      ps.setInt(1, id);</span>
-<span class="fc" id="L212">      int rows = ps.executeUpdate();</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">      if (rows == 0) {</span>
-<span class="fc" id="L214">        throw new RepositoryException(&quot;Entity not found for delete: id=&quot; + id);</span>
+<span class="fc" id="L257">    String sql = &quot;DELETE FROM &quot; + tableName + &quot; WHERE id = ?&quot;;</span>
+<span class="fc" id="L258">    Connection conn = null;</span>
+    try {
+<span class="fc" id="L260">      conn = getConnection();</span>
+<span class="fc" id="L261">      PreparedStatement ps = conn.prepareStatement(sql);</span>
+      try {
+<span class="fc" id="L263">        ps.setInt(1, id);</span>
+<span class="fc" id="L264">        int rows = ps.executeUpdate();</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        if (rows == 0) {</span>
+<span class="fc" id="L266">          throw new RepositoryException(&quot;Entity not found for delete: id=&quot; + id);</span>
+        }
+      } finally {
+<span class="fc" id="L269">        ps.close();</span>
       }
-<span class="fc" id="L216">    } catch (SQLException e) {</span>
-<span class="fc" id="L217">      throw new RepositoryException(&quot;MySQL delete failed for id=&quot; + id, e);</span>
-<span class="fc" id="L218">    }</span>
-<span class="fc" id="L219">  }</span>
+<span class="fc" id="L271">    } catch (SQLException e) {</span>
+<span class="fc" id="L272">      throw new RepositoryException(&quot;MySQL delete failed for id=&quot; + id, e);</span>
+    } finally {
+<span class="fc" id="L274">      closeQuietly(conn);</span>
+    }
+<span class="fc" id="L276">  }</span>
+
+  /**
+   * Closes a Connection silently, logging any SQLException instead of rethrowing.
+   *
+   * &lt;p&gt;Package-private for unit-test access.&lt;/p&gt;
+   *
+   * @param conn the connection to close (may be null)
+   */
+  static void closeQuietly(Connection conn) {
+<span class="fc bfc" id="L286" title="All 2 branches covered.">    if (conn != null) {</span>
+      try {
+<span class="fc" id="L288">        conn.close();</span>
+<span class="fc" id="L289">      } catch (SQLException e) {</span>
+<span class="fc" id="L290">        LOGGER.warn(&quot;Failed to close connection&quot;, e);</span>
+<span class="fc" id="L291">      }</span>
+    }
+<span class="fc" id="L293">  }</span>
 
   /**
    * Serializes entity fields to &quot;fieldName=value;&quot; text.
@@ -226,18 +300,18 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    * @throws IllegalAccessException if reflection access fails
    */
   private String serializeToText(T entity) throws IllegalAccessException {
-<span class="fc" id="L229">    StringBuilder sb = new StringBuilder();</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (Modifier.isStatic(field.getModifiers())) {</span>
-<span class="fc" id="L233">          continue;</span>
+<span class="fc" id="L303">    StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">        if (Modifier.isStatic(field.getModifiers())) {</span>
+<span class="fc" id="L307">          continue;</span>
         }
-<span class="fc" id="L235">        field.setAccessible(true);</span>
-<span class="fc" id="L236">        Object val = field.get(entity);</span>
-<span class="fc" id="L237">        sb.append(field.getName()).append(&quot;=&quot;).append(val).append(&quot;;&quot;);</span>
+<span class="fc" id="L309">        field.setAccessible(true);</span>
+<span class="fc" id="L310">        Object val = field.get(entity);</span>
+<span class="fc" id="L311">        sb.append(field.getName()).append(&quot;=&quot;).append(val).append(&quot;;&quot;);</span>
       }
     }
-<span class="fc" id="L240">    return sb.toString();</span>
+<span class="fc" id="L314">    return sb.toString();</span>
   }
 
   /**
@@ -249,22 +323,22 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    */
   private T deserializeFromText(String data) throws RepositoryException {
     try {
-<span class="fc" id="L252">      T entity = entityClass.getDeclaredConstructor().newInstance();</span>
-<span class="fc bfc" id="L253" title="All 2 branches covered.">      for (String part : data.split(&quot;;&quot;)) {</span>
-<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (part.isEmpty()) {</span>
-<span class="fc" id="L255">          continue;</span>
+<span class="fc" id="L326">      T entity = entityClass.getDeclaredConstructor().newInstance();</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">      for (String part : data.split(&quot;;&quot;)) {</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">        if (part.isEmpty()) {</span>
+<span class="fc" id="L329">          continue;</span>
         }
-<span class="fc" id="L257">        int eq = part.indexOf('=');</span>
-<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (eq &lt; 0) {</span>
-<span class="fc" id="L259">          continue;</span>
+<span class="fc" id="L331">        int eq = part.indexOf('=');</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">        if (eq &lt; 0) {</span>
+<span class="fc" id="L333">          continue;</span>
         }
-<span class="fc" id="L261">        String fieldName = part.substring(0, eq);</span>
-<span class="fc" id="L262">        String value = part.substring(eq + 1);</span>
-<span class="fc" id="L263">        setFieldValue(entity, fieldName, value);</span>
+<span class="fc" id="L335">        String fieldName = part.substring(0, eq);</span>
+<span class="fc" id="L336">        String value = part.substring(eq + 1);</span>
+<span class="fc" id="L337">        setFieldValue(entity, fieldName, value);</span>
       }
-<span class="fc" id="L265">      return entity;</span>
-<span class="fc" id="L266">    } catch (ReflectiveOperationException e) {</span>
-<span class="fc" id="L267">      throw new RepositoryException(&quot;Failed to deserialize MySQL entity&quot;, e);</span>
+<span class="fc" id="L339">      return entity;</span>
+<span class="fc" id="L340">    } catch (ReflectiveOperationException e) {</span>
+<span class="fc" id="L341">      throw new RepositoryException(&quot;Failed to deserialize MySQL entity&quot;, e);</span>
     }
   }
 
@@ -276,20 +350,20 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
    * @param value     string value
    */
   private void setFieldValue(T entity, String fieldName, String value) {
-<span class="fc bfc" id="L279" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
-<span class="fc bfc" id="L280" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
-<span class="fc bfc" id="L281" title="All 2 branches covered.">        if (field.getName().equals(fieldName)) {</span>
-<span class="fc" id="L282">          field.setAccessible(true);</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">    for (Class&lt;?&gt; cls = entityClass; cls != null; cls = cls.getSuperclass()) {</span>
+<span class="fc bfc" id="L354" title="All 2 branches covered.">      for (Field field : cls.getDeclaredFields()) {</span>
+<span class="fc bfc" id="L355" title="All 2 branches covered.">        if (field.getName().equals(fieldName)) {</span>
+<span class="fc" id="L356">          field.setAccessible(true);</span>
           try {
-<span class="fc" id="L284">            setTypedValue(entity, field, value);</span>
-<span class="fc" id="L285">          } catch (IllegalAccessException | IllegalArgumentException e) {</span>
-<span class="fc" id="L286">            LOGGER.warn(&quot;Could not set field {}: {}&quot;, fieldName, e.getMessage());</span>
-<span class="fc" id="L287">          }</span>
-<span class="fc" id="L288">          return;</span>
+<span class="fc" id="L358">            setTypedValue(entity, field, value);</span>
+<span class="fc" id="L359">          } catch (IllegalAccessException | IllegalArgumentException e) {</span>
+<span class="fc" id="L360">            LOGGER.warn(&quot;Could not set field {}: {}&quot;, fieldName, e.getMessage());</span>
+<span class="fc" id="L361">          }</span>
+<span class="fc" id="L362">          return;</span>
         }
       }
     }
-<span class="fc" id="L292">  }</span>
+<span class="fc" id="L366">  }</span>
 
   /**
    * Converts string value to the correct Java type and sets the field.
@@ -302,28 +376,28 @@ public class MySqlRepository&lt;T extends BaseEntity&gt; implements IRepository&
   @SuppressWarnings({&quot;unchecked&quot;, &quot;rawtypes&quot;})
   private void setTypedValue(T entity, Field field, String value)
       throws IllegalAccessException {
-<span class="fc bfc" id="L305" title="All 2 branches covered.">    if (&quot;null&quot;.equals(value)) {</span>
-<span class="fc" id="L306">      field.set(entity, null);</span>
-<span class="fc" id="L307">      return;</span>
+<span class="fc bfc" id="L379" title="All 2 branches covered.">    if (&quot;null&quot;.equals(value)) {</span>
+<span class="fc" id="L380">      field.set(entity, null);</span>
+<span class="fc" id="L381">      return;</span>
     }
-<span class="fc" id="L309">    Class&lt;?&gt; type = field.getType();</span>
-<span class="fc bfc" id="L310" title="All 4 branches covered.">    if (type == int.class || type == Integer.class) {</span>
-<span class="fc" id="L311">      field.set(entity, Integer.parseInt(value));</span>
-<span class="fc bfc" id="L312" title="All 4 branches covered.">    } else if (type == long.class || type == Long.class) {</span>
-<span class="fc" id="L313">      field.set(entity, Long.parseLong(value));</span>
-<span class="fc bfc" id="L314" title="All 4 branches covered.">    } else if (type == double.class || type == Double.class) {</span>
-<span class="fc" id="L315">      field.set(entity, Double.parseDouble(value));</span>
-<span class="fc bfc" id="L316" title="All 4 branches covered.">    } else if (type == boolean.class || type == Boolean.class) {</span>
-<span class="fc" id="L317">      field.set(entity, Boolean.parseBoolean(value));</span>
-<span class="fc bfc" id="L318" title="All 2 branches covered.">    } else if (type == LocalDate.class) {</span>
-<span class="fc" id="L319">      field.set(entity, LocalDate.parse(value));</span>
-<span class="fc bfc" id="L320" title="All 2 branches covered.">    } else if (type == LocalDateTime.class) {</span>
-<span class="fc" id="L321">      field.set(entity, LocalDateTime.parse(value));</span>
-<span class="fc bfc" id="L322" title="All 2 branches covered.">    } else if (type.isEnum()) {</span>
-<span class="fc" id="L323">      field.set(entity, Enum.valueOf((Class&lt;Enum&gt;) type, value));</span>
+<span class="fc" id="L383">    Class&lt;?&gt; type = field.getType();</span>
+<span class="fc bfc" id="L384" title="All 4 branches covered.">    if (type == int.class || type == Integer.class) {</span>
+<span class="fc" id="L385">      field.set(entity, Integer.parseInt(value));</span>
+<span class="fc bfc" id="L386" title="All 4 branches covered.">    } else if (type == long.class || type == Long.class) {</span>
+<span class="fc" id="L387">      field.set(entity, Long.parseLong(value));</span>
+<span class="fc bfc" id="L388" title="All 4 branches covered.">    } else if (type == double.class || type == Double.class) {</span>
+<span class="fc" id="L389">      field.set(entity, Double.parseDouble(value));</span>
+<span class="fc bfc" id="L390" title="All 4 branches covered.">    } else if (type == boolean.class || type == Boolean.class) {</span>
+<span class="fc" id="L391">      field.set(entity, Boolean.parseBoolean(value));</span>
+<span class="fc bfc" id="L392" title="All 2 branches covered.">    } else if (type == LocalDate.class) {</span>
+<span class="fc" id="L393">      field.set(entity, LocalDate.parse(value));</span>
+<span class="fc bfc" id="L394" title="All 2 branches covered.">    } else if (type == LocalDateTime.class) {</span>
+<span class="fc" id="L395">      field.set(entity, LocalDateTime.parse(value));</span>
+<span class="fc bfc" id="L396" title="All 2 branches covered.">    } else if (type.isEnum()) {</span>
+<span class="fc" id="L397">      field.set(entity, Enum.valueOf((Class&lt;Enum&gt;) type, value));</span>
     } else {
-<span class="fc" id="L325">      field.set(entity, value);</span>
+<span class="fc" id="L399">      field.set(entity, value);</span>
     }
-<span class="fc" id="L327">  }</span>
+<span class="fc" id="L401">  }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
