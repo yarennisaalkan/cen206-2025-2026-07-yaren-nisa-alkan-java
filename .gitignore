@@ -962,6 +962,10 @@ coverage*[.json, .xml, .info]
 
 ### Project-specific ###
 
+# Allow JaCoCo model-package coverage report (*.mod* above would wrongly exclude it)
+!test-coverage/com.careertracker.model/
+!test-coverage/com.careertracker.model/**
+
 # Build log files
 build*.txt
 compile_err.txt
@@ -980,6 +984,7 @@ plantuml.jar
 # Helper scripts (development only)
 fix_checkstyle.py
 doxyconfig.txt
+report/generate_report.py
 
 # Video files (submitted via Teams ZIP only, NOT committed to GitHub)
 video/
@@ -994,8 +999,13 @@ storage.properties
 lib/storage.properties
 
 # Old template remnants
-/ctracker-app/
 /calculator-app/
+
+# Claude Code personal settings
+.claude/
+
+# Release artifacts (tar.gz added to GitHub Release, not committed)
+release/
 
 # Site generated files
 app/src/site/markdown/readme.md

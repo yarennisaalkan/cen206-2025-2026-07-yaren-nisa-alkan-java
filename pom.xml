@@ -63,8 +63,8 @@
         <checkstyle.version>3.3.1</checkstyle.version>
         <spotbugs.version>4.8.3.1</spotbugs.version>
         
-        <!-- Java 25 breaks ASM in SpotBugs 4.8.x -->
-        <spotbugs.skip>true</spotbugs.skip>
+        <!-- SpotBugs enabled; exclusion filter at project root -->
+        <spotbugs.excludeFilterFile>${maven.multiModuleProjectDirectory}/spotbugs-exclude.xml</spotbugs.excludeFilterFile>
     </properties>
 
     <dependencyManagement>
@@ -120,6 +120,19 @@
                 <version>3.1.0</version>
                 <inherited>false</inherited>
                 <executions>
+                    <execution>
+                        <id>doxygen-app-mkdir</id>
+                        <phase>verify</phase>
+                        <goals><goal>exec</goal></goals>
+                        <configuration>
+                            <executable>cmd</executable>
+                            <arguments>
+                                <argument>/c</argument>
+                                <argument>mkdir ctracker-app\target\site\doxygen 2>nul &amp; exit 0</argument>
+                            </arguments>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>doxygen-generate-app</id>
                         <phase>verify</phase>
@@ -261,7 +274,8 @@
                     <artifactId>spotbugs-maven-plugin</artifactId>
                     <version>${spotbugs.version}</version>
                     <configuration>
-                        <failOnError>false</failOnError>
+                        <failOnError>true</failOnError>
+                        <excludeFilterFile>${spotbugs.excludeFilterFile}</excludeFilterFile>
                     </configuration>
                     <executions>
                         <execution>

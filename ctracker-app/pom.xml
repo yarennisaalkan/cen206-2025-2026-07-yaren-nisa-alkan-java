@@ -48,6 +48,12 @@
             <artifactId>jline-terminal-jna</artifactId>
             <version>3.24.1</version>
         </dependency>
+        <!-- JANSI — Windows console ANSI/raw-mode support (preferred over JNA) -->
+        <dependency>
+            <groupId>org.jline</groupId>
+            <artifactId>jline-terminal-jansi</artifactId>
+            <version>3.24.1</version>
+        </dependency>
         <!-- Mockito for mocking Terminal/NonBlockingReader in tests -->
         <dependency>
             <groupId>org.mockito</groupId>

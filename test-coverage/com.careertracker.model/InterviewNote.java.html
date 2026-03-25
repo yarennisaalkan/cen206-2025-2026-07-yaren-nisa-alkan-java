@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InterviewNote.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Personal Career Tracker - Library</a> &gt; <a href="index.source.html" class="el_package">com.careertracker.model</a> &gt; <span class="el_source">InterviewNote.java</span></div><h1>InterviewNote.java</h1><pre class="source lang-java linenums">/**
+ * @file InterviewNote.java
+ * @brief Represents interview preparation notes linked to a job application.
+ */
+package com.careertracker.model;
+
+
+/**
+ * Represents interview preparation notes linked to a job application.
+ *
+ * @author Yaren Nisa ALKAN
+ * @version 1.0.0
+ */
+public class InterviewNote extends BaseEntity {
+
+  /** Serial version UID for serialization compatibility. */
+  private static final long serialVersionUID = 1L;
+
+  /** Company for which the interview note was created. */
+  private String company;
+
+  /** Common interview questions noted by the user. */
+  private String questions;
+
+  /** Personal notes and answers recorded by the user. */
+  private String notes;
+
+  /** Id of the associated job application. */
+  private int applicationId;
+
+  /**
+   * Default constructor.
+   */
+  public InterviewNote() {
+<span class="fc" id="L35">    super();</span>
+<span class="fc" id="L36">  }</span>
+
+  /**
+   * Convenience constructor.
+   *
+   * @param company       the company name
+   * @param questions     interview questions
+   * @param notes         personal notes
+   * @param applicationId the related job application id
+   * @param userId        the owning user's id
+   */
+  public InterviewNote(String company, String questions, String notes,
+      int applicationId, int userId) {
+<span class="fc" id="L49">    super();</span>
+<span class="fc" id="L50">    this.company = company;</span>
+<span class="fc" id="L51">    this.questions = questions;</span>
+<span class="fc" id="L52">    this.notes = notes;</span>
+<span class="fc" id="L53">    this.applicationId = applicationId;</span>
+<span class="fc" id="L54">    setUserId(userId);</span>
+<span class="fc" id="L55">  }</span>
+
+  /**
+   * Returns the company name.
+   *
+   * @return company name
+   */
+  public String getCompany() {
+<span class="fc" id="L63">    return company;</span>
+  }
+
+  /**
+   * Sets the company name.
+   *
+   * @param company the company name
+   */
+  public void setCompany(String company) {
+<span class="fc" id="L72">    this.company = company;</span>
+<span class="fc" id="L73">  }</span>
+
+  /**
+   * Returns the interview questions.
+   *
+   * @return questions
+   */
+  public String getQuestions() {
+<span class="fc" id="L81">    return questions;</span>
+  }
+
+  /**
+   * Sets the interview questions.
+   *
+   * @param questions the interview questions
+   */
+  public void setQuestions(String questions) {
+<span class="fc" id="L90">    this.questions = questions;</span>
+<span class="fc" id="L91">  }</span>
+
+  /**
+   * Returns personal notes.
+   *
+   * @return notes
+   */
+  public String getNotes() {
+<span class="fc" id="L99">    return notes;</span>
+  }
+
+  /**
+   * Sets personal notes.
+   *
+   * @param notes the personal notes
+   */
+  public void setNotes(String notes) {
+<span class="fc" id="L108">    this.notes = notes;</span>
+<span class="fc" id="L109">  }</span>
+
+  /**
+   * Returns the associated job application id.
+   *
+   * @return applicationId
+   */
+  public int getApplicationId() {
+<span class="fc" id="L117">    return applicationId;</span>
+  }
+
+  /**
+   * Sets the associated job application id.
+   *
+   * @param applicationId the job application id
+   */
+  public void setApplicationId(int applicationId) {
+<span class="fc" id="L126">    this.applicationId = applicationId;</span>
+<span class="fc" id="L127">  }</span>
+
+  /**
+   * Returns string representation.
+   *
+   * @return string representation
+   */
+  @Override
+  public String toString() {
+<span class="fc" id="L136">    return &quot;InterviewNote{id=&quot; + getId() + &quot;, company='&quot; + company + &quot;'}&quot;;</span>
+  }
+
+  /**
+   * Checks equality based on id.
+   *
+   * @param obj the object to compare
+   * @return true if same id
+   */
+  @Override
+  public boolean equals(Object obj) {
+<span class="fc" id="L147">    return super.equals(obj);</span>
+  }
+
+  /**
+   * Returns hash code based on id.
+   *
+   * @return hash code
+   */
+  @Override
+  public int hashCode() {
+<span class="fc" id="L157">    return super.hashCode();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

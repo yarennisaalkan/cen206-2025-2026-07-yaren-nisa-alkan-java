@@ -24,27 +24,30 @@ package "Enums" #FFF3E0 {
     enum SkillLevel {
         BEGINNER
         INTERMEDIATE
-        ADVANCED
         EXPERT
     }
 
-    enum MilestoneType {
-        PROMOTION
-        CERTIFICATION
-        PROJECT_COMPLETED
-        AWARD
-        OTHER
-    }
-
-    enum UserRole {
-        REGISTERED
-        GUEST
-    }
-
-    enum StorageType {
+    enum StorageBackend {
         BINARY
         SQLITE
         MYSQL
+    }
+}
+
+' ==========================================
+'  CONFIG LAYER
+' ==========================================
+package "Config Layer" #FFF8E1 {
+
+    class StorageConfig {
+        -{static} propertiesPath: String
+        -{static} activeBackend: StorageBackend
+        +{static} getActiveBackend(): StorageBackend
+        +{static} setActiveBackend(b: StorageBackend): void
+        +{static} getPropertiesPath(): String
+        +{static} setPropertiesPath(path: String): void
+        -{static} load(): void
+        -{static} save(): void
     }
 }
 
@@ -58,48 +61,51 @@ package "Repository Layer" #E3F2FD {
         +findById(id: int): T
         +findAll(): List<T>
         +update(entity: T): void
-        +delete(id: int): boolean
+        +delete(id: int): void
     }
 
     class "BinaryRepository<T>" as BinaryRepo {
+        -entityClass: Class<T>
         -filePath: String
-        -dataList: List<T>
-        -writeToFile(): void
-        -readFromFile(): void
+        +save(entity: T): void
+        +findById(id: int): T
+        +findAll(): List<T>
+        +update(entity: T): void
+        +delete(id: int): void
     }
 
     class "SqliteRepository<T>" as SqliteRepo {
-        -databasePath: String
-        -connection: Connection
-        -tableName: String
-        -openConnection(): void
-        -closeConnection(): void
+        -entityClass: Class<T>
+        -url: String
+        +save(entity: T): void
+        +findById(id: int): T
+        +findAll(): List<T>
+        +update(entity: T): void
+        +delete(id: int): void
     }
 
     class "MySqlRepository<T>" as MySqlRepo {
-        -host: String
-        -port: int
-        -databaseName: String
+        -entityClass: Class<T>
+        -url: String
         -username: String
         -password: String
-        -connection: Connection
-        -openConnection(): void
-        -closeConnection(): void
+        +save(entity: T): void
+        +findById(id: int): T
+        +findAll(): List<T>
+        +update(entity: T): void
+        +delete(id: int): void
     }
 
     class RepositoryFactory {
-        -{static} instance: RepositoryFactory
-        +{static} getInstance(): RepositoryFactory
-        +createRepository(entityClass: Class<T>): IRepository<T>
+        -{static} SQLITE_URL: String
+        -{static} MYSQL_URL: String
+        +{static} create(entityClass: Class<T>): IRepository<T>
+        -{static} createMysqlRepository(entityClass: Class<T>): IRepository<T>
     }
 
-    class StorageConfig {
-        -{static} activeBackend: StorageType
-        -{static} propertiesFile: String
-        +{static} getActiveBackend(): StorageType
-        +{static} setActiveBackend(type: StorageType): void
-        -{static} loadFromFile(): void
-        -{static} saveToFile(): void
+    class RepositoryException {
+        +RepositoryException(message: String)
+        +RepositoryException(message: String, cause: Throwable)
     }
 }
 
@@ -110,82 +116,106 @@ package "Entity Layer" #E8F5E9 {
 
     abstract class BaseEntity {
         #id: int
-        #createdAt: Date
+        #createdAt: LocalDateTime
+        #updatedAt: LocalDateTime
+        #userId: int
         +getId(): int
-        +getCreatedAt(): Date
-        +{abstract} validate(): boolean
+        +setId(id: int): void
+        +getCreatedAt(): LocalDateTime
+        +setCreatedAt(t: LocalDateTime): void
+        +getUpdatedAt(): LocalDateTime
+        +setUpdatedAt(t: LocalDateTime): void
+        +getUserId(): int
+        +setUserId(userId: int): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
+        +toString(): String
     }
 
     class User {
+        -{static} serialVersionUID: long
         -username: String
         -password: String
         -email: String
-        -fullName: String
-        -role: UserRole
         +getUsername(): String
+        +setUsername(username: String): void
         +getPassword(): String
+        +setPassword(password: String): void
         +getEmail(): String
-        +getFullName(): String
-        +validate(): boolean
+        +setEmail(email: String): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
+        +toString(): String
     }
 
     class JobApplication {
-        -company: String
+        -{static} serialVersionUID: long
+        -companyName: String
         -position: String
-        -applicationDate: Date
+        -applicationDate: LocalDate
         -status: ApplicationStatus
-        -salary: double
-        -location: String
-        -contactPerson: String
-        -userId: int
-        +getCompany(): String
+        +getCompanyName(): String
+        +setCompanyName(companyName: String): void
         +getPosition(): String
+        +setPosition(position: String): void
+        +getApplicationDate(): LocalDate
+        +setApplicationDate(d: LocalDate): void
         +getStatus(): ApplicationStatus
         +setStatus(s: ApplicationStatus): void
-        +getUserId(): int
-        +validate(): boolean
+        +equals(obj: Object): boolean
+        +hashCode(): int
+        +toString(): String
     }
 
     class Skill {
+        -{static} serialVersionUID: long
         -name: String
         -level: SkillLevel
-        -targetLevel: SkillLevel
-        -progressPercentage: int
-        -notes: String
-        -userId: int
+        -goal: String
         +getName(): String
+        +setName(name: String): void
         +getLevel(): SkillLevel
-        +updateProgress(pct: int): void
-        +getUserId(): int
-        +validate(): boolean
+        +setLevel(level: SkillLevel): void
+        +getGoal(): String
+        +setGoal(goal: String): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
+        +toString(): String
     }
 
     class InterviewNote {
+        -{static} serialVersionUID: long
+        -company: String
+        -questions: String
+        -notes: String
         -applicationId: int
-        -companyName: String
-        -interviewDate: Date
-        -questions: List<String>
-        -answers: List<String>
-        -generalNotes: String
-        -rating: int
-        -userId: int
-        +addQuestion(q: String): void
-        +addAnswer(a: String): void
-        +getRating(): int
-        +getUserId(): int
-        +validate(): boolean
+        +getCompany(): String
+        +setCompany(company: String): void
+        +getQuestions(): String
+        +setQuestions(questions: String): void
+        +getNotes(): String
+        +setNotes(notes: String): void
+        +getApplicationId(): int
+        +setApplicationId(applicationId: int): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
+        +toString(): String
     }
 
     class CareerMilestone {
+        -{static} serialVersionUID: long
         -title: String
+        -milestoneDate: LocalDate
         -description: String
-        -milestoneDate: Date
-        -type: MilestoneType
-        -userId: int
         +getTitle(): String
-        +getType(): MilestoneType
-        +getUserId(): int
-        +validate(): boolean
+        +setTitle(title: String): void
+        +getMilestoneDate(): LocalDate
+        +setMilestoneDate(d: LocalDate): void
+        +getDescription(): String
+        +setDescription(d: String): void
+        +equals(obj: Object): boolean
+        +hashCode(): int
+        +toString(): String
     }
 }
 
@@ -194,50 +224,57 @@ package "Entity Layer" #E8F5E9 {
 ' ==========================================
 package "Service Layer" #F3E5F5 {
 
-    class AuthenticationService {
+    class UserService {
         -userRepo: IRepository<User>
         -currentUser: User
-        +login(username: String, password: String): boolean
-        +register(user: User): boolean
+        +register(username: String, password: String, email: String): User
+        +login(username: String, password: String): User
         +loginAsGuest(): User
         +logout(): void
         +getCurrentUser(): User
-        +isLoggedIn(): boolean
+        +findById(id: int): User
+        +findAll(): List<User>
     }
 
     class JobApplicationService {
         -appRepo: IRepository<JobApplication>
-        +addApplication(app: JobApplication): boolean
-        +removeApplication(id: int): boolean
-        +updateStatus(id: int, s: ApplicationStatus): boolean
-        +getByUser(userId: int): List<JobApplication>
-        +search(keyword: String): List<JobApplication>
+        +add(app: JobApplication): JobApplication
+        +findByUser(userId: int): List<JobApplication>
+        +findById(id: int): JobApplication
+        +update(app: JobApplication): void
+        +delete(id: int): void
     }
 
     class SkillService {
         -skillRepo: IRepository<Skill>
-        +addSkill(skill: Skill): boolean
-        +removeSkill(id: int): boolean
-        +updateProgress(id: int, pct: int): boolean
-        +setGoal(id: int, target: SkillLevel): boolean
-        +getByUser(userId: int): List<Skill>
+        +add(skill: Skill): Skill
+        +findByUser(userId: int): List<Skill>
+        +findById(id: int): Skill
+        +update(skill: Skill): void
+        +delete(id: int): void
     }
 
     class InterviewNoteService {
         -noteRepo: IRepository<InterviewNote>
-        +addNote(note: InterviewNote): boolean
-        +removeNote(id: int): boolean
-        +getByUser(userId: int): List<InterviewNote>
-        +getByApplication(appId: int): List<InterviewNote>
-        +search(keyword: String): List<InterviewNote>
+        +add(note: InterviewNote): InterviewNote
+        +findByUser(userId: int): List<InterviewNote>
+        +findById(id: int): InterviewNote
+        +update(note: InterviewNote): void
+        +delete(id: int): void
     }
 
-    class MilestoneService {
+    class CareerMilestoneService {
         -milestoneRepo: IRepository<CareerMilestone>
-        +addMilestone(m: CareerMilestone): boolean
-        +removeMilestone(id: int): boolean
-        +getByUser(userId: int): List<CareerMilestone>
-        +getByType(t: MilestoneType): List<CareerMilestone>
+        +add(milestone: CareerMilestone): CareerMilestone
+        +findByUser(userId: int): List<CareerMilestone>
+        +findById(id: int): CareerMilestone
+        +update(milestone: CareerMilestone): void
+        +delete(id: int): void
+    }
+
+    class ServiceException {
+        +ServiceException(message: String)
+        +ServiceException(message: String, cause: Throwable)
     }
 }
 
@@ -246,53 +283,121 @@ package "Service Layer" #F3E5F5 {
 ' ==========================================
 package "UI Layer" #FFEBEE {
 
-    class ConsoleUI {
-        -scanner: Scanner
-        +displayMainMenu(): void
-        +displaySubMenu(title: String, options: String[]): void
-        +getIntInput(prompt: String): int
-        +getStringInput(prompt: String): String
-        +displayMessage(msg: String): void
-        +displayError(msg: String): void
-        +confirmAction(prompt: String): boolean
+    interface MenuNavigator {
+        +select(title: String, options: String[]): int
     }
 
-    class InputValidator {
-        +{static} isValidEmail(email: String): boolean
-        +{static} isValidPassword(pw: String): boolean
-        +{static} isNotEmpty(val: String): boolean
-        +{static} isValidDate(date: String): boolean
+    class ConsoleHelper {
+        +{static} BOLD: String
+        +{static} CYAN: String
+        +{static} GREEN: String
+        +{static} YELLOW: String
+        +{static} RED: String
+        +{static} RESET: String
+        -scanner: Scanner
+        -out: PrintStream
+        -navigator: MenuNavigator
+        +println(msg: String): void
+        +print(msg: String): void
+        +readLine(prompt: String): String
+        +readNonEmpty(prompt: String): String
+        +readChoice(prompt: String, min: int, max: int): int
+        +readPositiveInt(prompt: String): int
+        +printHeader(title: String): void
+        +printSeparator(): void
+        +printSuccess(message: String): void
+        +printError(message: String): void
+        +printInfo(message: String): void
+        +showMenu(title: String, min: int, max: int, options: String...): int
+    }
+
+    class JLineMenuNavigator {
+        +{static} KEY_ESC: int
+        +{static} KEY_BRACKET: int
+        +{static} KEY_UP: int
+        +{static} KEY_DOWN: int
+        +{static} KEY_ENTER: int
+        +{static} KEY_LF: int
+        +{static} KEY_TAB: int
+        +{static} EXTRA_LINES: int
+        +select(title: String, options: String[]): int
+        +safeRead(reader: NonBlockingReader): int
+        +renderMenu(title: String, options: String[], selected: int, firstDraw: boolean, totalLines: int): void
+    }
+
+    class AuthMenu {
+        -helper: ConsoleHelper
+        -userService: UserService
+        +show(): boolean
+    }
+
+    class MainMenu {
+        -helper: ConsoleHelper
+        -user: User
+        -userService: UserService
+        -jobService: JobApplicationService
+        -skillService: SkillService
+        -noteService: InterviewNoteService
+        -milestoneService: CareerMilestoneService
+        +show(): void
+    }
+
+    class JobApplicationMenu {
+        -helper: ConsoleHelper
+        -service: JobApplicationService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+    }
+
+    class SkillMenu {
+        -helper: ConsoleHelper
+        -service: SkillService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+    }
+
+    class InterviewNoteMenu {
+        -helper: ConsoleHelper
+        -service: InterviewNoteService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+    }
+
+    class CareerMilestoneMenu {
+        -helper: ConsoleHelper
+        -service: CareerMilestoneService
+        -userService: UserService
+        +show(): void
+        +handleAdd(): void
+        +handleList(): void
+        +handleUpdate(): void
+        +handleDelete(): void
+        +parseDate(dateStr: String): LocalDate
     }
 
     class SettingsMenu {
-        -storageConfig: StorageConfig
-        +displayMenu(): void
-        +changeBackend(type: StorageType): void
+        -helper: ConsoleHelper
+        +show(): void
     }
-}
 
-' ==========================================
-'  MAIN APPLICATION
-' ==========================================
-class PersonalCareerTracker {
-    -authService: AuthenticationService
-    -jobAppService: JobApplicationService
-    -skillService: SkillService
-    -noteService: InterviewNoteService
-    -milestoneService: MilestoneService
-    -ui: ConsoleUI
-    -repoFactory: RepositoryFactory
-    -isRunning: boolean
-    +start(): void
-    +stop(): void
-    -handleMainMenu(): void
-    -handleAuthMenu(): void
-    -handleJobAppMenu(): void
-    -handleSkillMenu(): void
-    -handleNoteMenu(): void
-    -handleMilestoneMenu(): void
-    -handleSettingsMenu(): void
-    +{static} main(args: String[]): void
+    class App {
+        +{static} main(args: String[]): void
+        ~{static} run(helper: ConsoleHelper, in: InputStream, out: PrintStream): void
+        ~{static} buildNavigator(terminal: Terminal, out: PrintStream): MenuNavigator
+        ~{static} closeTerminalQuietly(terminal: Terminal): void
+    }
 }
 
 ' ==========================================
@@ -305,11 +410,18 @@ BaseEntity <|-- InterviewNote
 BaseEntity <|-- CareerMilestone
 
 ' ==========================================
-'  INTERFACE IMPLEMENTATION: IRepository
+'  INTERFACE IMPLEMENTATION
 ' ==========================================
 IRepository <|.. BinaryRepo : implements
 IRepository <|.. SqliteRepo : implements
 IRepository <|.. MySqlRepo : implements
+MenuNavigator <|.. JLineMenuNavigator : implements
+
+' ==========================================
+'  EXCEPTIONS
+' ==========================================
+Exception <|-- RepositoryException
+Exception <|-- ServiceException
 
 ' ==========================================
 '  FACTORY -> Repositories
@@ -322,12 +434,10 @@ RepositoryFactory --> StorageConfig : reads
 ' ==========================================
 '  ENTITY -> ENUM
 ' ==========================================
-User --> UserRole
 JobApplication --> ApplicationStatus
 Skill --> SkillLevel
-CareerMilestone --> MilestoneType
-StorageConfig --> StorageType
-RepositoryFactory --> StorageType
+StorageConfig --> StorageBackend
+RepositoryFactory --> StorageBackend
 
 ' ==========================================
 '  ENTITY ASSOCIATIONS (1 to many)
@@ -336,29 +446,52 @@ User "1" -- "0..*" JobApplication : owns >
 User "1" -- "0..*" Skill : tracks >
 User "1" -- "0..*" InterviewNote : writes >
 User "1" -- "0..*" CareerMilestone : logs >
-JobApplication "1" -- "0..*" InterviewNote : has >
 
 ' ==========================================
 '  SERVICE -> REPOSITORY (Dependency Injection)
 ' ==========================================
-AuthenticationService --> IRepository
+UserService --> IRepository
 JobApplicationService --> IRepository
 SkillService --> IRepository
 InterviewNoteService --> IRepository
-MilestoneService --> IRepository
+CareerMilestoneService --> IRepository
 
 ' ==========================================
-'  MAIN APP COMPOSITION
+'  APP COMPOSITION
 ' ==========================================
-PersonalCareerTracker *-- AuthenticationService
-PersonalCareerTracker *-- JobApplicationService
-PersonalCareerTracker *-- SkillService
-PersonalCareerTracker *-- InterviewNoteService
-PersonalCareerTracker *-- MilestoneService
-PersonalCareerTracker *-- ConsoleUI
-PersonalCareerTracker *-- SettingsMenu
-PersonalCareerTracker --> RepositoryFactory
-ConsoleUI --> InputValidator : uses
-SettingsMenu --> StorageConfig : configures
+App --> UserService
+App --> JobApplicationService
+App --> SkillService
+App --> InterviewNoteService
+App --> CareerMilestoneService
+App --> ConsoleHelper
+App --> RepositoryFactory
+App --> MenuNavigator
+AuthMenu --> ConsoleHelper
+AuthMenu --> UserService
+MainMenu --> ConsoleHelper
+MainMenu --> UserService
+MainMenu --> JobApplicationService
+MainMenu --> SkillService
+MainMenu --> InterviewNoteService
+MainMenu --> CareerMilestoneService
+ConsoleHelper --> MenuNavigator : uses
+JobApplicationMenu --> ConsoleHelper
+JobApplicationMenu --> JobApplicationService
+JobApplicationMenu --> UserService
+SkillMenu --> ConsoleHelper
+SkillMenu --> SkillService
+SkillMenu --> UserService
+InterviewNoteMenu --> ConsoleHelper
+InterviewNoteMenu --> InterviewNoteService
+InterviewNoteMenu --> UserService
+CareerMilestoneMenu --> ConsoleHelper
+CareerMilestoneMenu --> CareerMilestoneService
+CareerMilestoneMenu --> UserService
+MainMenu --> JobApplicationMenu
+MainMenu --> SkillMenu
+MainMenu --> InterviewNoteMenu
+MainMenu --> CareerMilestoneMenu
+MainMenu --> SettingsMenu
 
 @enduml

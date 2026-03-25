@@ -8,28 +8,8 @@
 > A Java console application for managing job applications, skill development, interview preparation notes, and career milestones.
 > Built as a CEN206 Object-Oriented Programming term project.
 
-[![CI](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/ci.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/ci.yml)
-[![Release](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java/actions/workflows/release.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Java](https://img.shields.io/badge/Java-17-blue?logo=openjdk)
-![Maven](https://img.shields.io/badge/Maven-3.8+-C71A36?logo=apachemaven)
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Team](#team)
-- [Test Coverage](#test-coverage)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation & Setup](#installation--setup)
-- [Build & Run](#build--run)
-- [Storage Backends](#storage-backends)
-- [Running Tests](#running-tests)
-- [License](#license)
-
----
+[![CI](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/ci.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/ci.yml)
+[![Release](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/release.yml)
 
 ## Overview
 
@@ -54,7 +34,9 @@ It supports three swappable storage backends via the `IRepository<T>` pattern an
 | Ahmet Eren YUKSEL | Developer / Designer | ahmeteren_yuksel23@erdogan.edu.tr |
 | Dilruba TAN | Developer / Designer | dilruba_tan23@erdogan.edu.tr |
 
----
+## Releases
+
+- [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/releases/latest)
 
 ## Test Coverage
 
@@ -154,7 +136,8 @@ docker compose version
 
 ### Step 1 — Clone the Repository
 ```bash
-git clone https://github.com/yarennisaalkan/cen206-hw-yaren-nisa-alkan-java.git
+# Clone
+git clone https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java.git
 cd cen206-hw-yaren-nisa-alkan-java
 ```
 

@@ -23,6 +23,7 @@ rectangle "Personal Career Tracker System" {
         usecase "Login" as UC_Login
         usecase "Register" as UC_Register
         usecase "Guest Mode" as UC_Guest
+        usecase "Logout" as UC_Logout
         note right of UC_Guest : Limited access\n(view only, no login required)
     }
 
@@ -31,51 +32,68 @@ rectangle "Personal Career Tracker System" {
         usecase "Add Application" as UC_AddApp
         usecase "View Applications" as UC_ViewApps
         usecase "Update Application Status" as UC_UpdateStatus
+        usecase "Delete Application" as UC_DeleteApp
     }
 
     ' Skill Development Module
     package "Skill Development Progress" {
-        usecase "Set Skills" as UC_SetSkills
-        usecase "Track Progress" as UC_TrackProgress
+        usecase "Add Skill" as UC_AddSkill
+        usecase "View Skills" as UC_ViewSkills
+        usecase "Update Skill Level" as UC_UpdateSkill
+        usecase "Delete Skill" as UC_DeleteSkill
     }
 
     ' Interview Notes Module
     package "Interview Preparation Notes" {
-        usecase "Create Notes" as UC_CreateNotes
+        usecase "Create Note" as UC_CreateNotes
         usecase "View Notes" as UC_ViewNotes
+        usecase "Update Note" as UC_UpdateNote
+        usecase "Delete Note" as UC_DeleteNote
     }
 
     ' Milestone Module
     package "Career Milestone Logging" {
-        usecase "Log Milestone" as UC_LogMilestone
+        usecase "Add Milestone" as UC_LogMilestone
         usecase "View Milestones" as UC_ViewMilestones
+        usecase "Update Milestone" as UC_UpdateMilestone
+        usecase "Delete Milestone" as UC_DeleteMilestone
     }
 
     ' Settings Module
     package "Settings" {
         usecase "Change Storage Backend" as UC_ChangeStorage
+        usecase "View Current Settings" as UC_ViewSettings
     }
-    
+
 }
 
 ' Actor to Use Case associations
 User --> UC_Login
 User --> UC_Register
 User --> UC_Guest
+User --> UC_Logout
 
 User --> UC_AddApp
 User --> UC_ViewApps
 User --> UC_UpdateStatus
+User --> UC_DeleteApp
 
-User --> UC_SetSkills
-User --> UC_TrackProgress
+User --> UC_AddSkill
+User --> UC_ViewSkills
+User --> UC_UpdateSkill
+User --> UC_DeleteSkill
 
 User --> UC_CreateNotes
 User --> UC_ViewNotes
+User --> UC_UpdateNote
+User --> UC_DeleteNote
 
 User --> UC_LogMilestone
 User --> UC_ViewMilestones
+User --> UC_UpdateMilestone
+User --> UC_DeleteMilestone
 
 User --> UC_ChangeStorage
+User --> UC_ViewSettings
 
 @enduml

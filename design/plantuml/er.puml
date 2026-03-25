@@ -16,23 +16,20 @@ entity "User" as User {
   * username : VARCHAR(50)
   * password : VARCHAR(255)
   * email : VARCHAR(100)
-    full_name : VARCHAR(100)
-  * role : VARCHAR(20)
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "JobApplication" as JobApplication {
   * id : INT <<PK>>
   --
-  * company : VARCHAR(100)
+  * company_name : VARCHAR(100)
   * position : VARCHAR(100)
   * status : VARCHAR(50)
     application_date : DATE
-    salary : DECIMAL
-    location : VARCHAR(100)
-    contact_person : VARCHAR(100)
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "Skill" as Skill {
@@ -40,34 +37,33 @@ entity "Skill" as Skill {
   --
   * name : VARCHAR(100)
   * level : VARCHAR(50)
-    target_level : VARCHAR(50)
-    progress_percentage : INT
-    notes : TEXT
+    goal : TEXT
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "InterviewNote" as InterviewNote {
   * id : INT <<PK>>
   --
     application_id : INT <<FK>>
-  * company_name : VARCHAR(100)
-    interview_date : DATE
-    general_notes : TEXT
-    rating : INT
+  * company : VARCHAR(100)
+    questions : TEXT
+    notes : TEXT
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 entity "CareerMilestone" as CareerMilestone {
   * id : INT <<PK>>
   --
   * title : VARCHAR(100)
-    description : TEXT
     milestone_date : DATE
-  * type : VARCHAR(50)
+    description : TEXT
   * user_id : INT <<FK>>
   * created_at : DATETIME
+  * updated_at : DATETIME
 }
 
 ' Relationships (One-to-Many)
