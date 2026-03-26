@@ -8,8 +8,8 @@
 > A Java console application for managing job applications, skill development, interview preparation notes, and career milestones.
 > Built as a CEN206 Object-Oriented Programming term project.
 
-[![CI](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/ci.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/ci.yml)
-[![Release](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/actions/workflows/release.yml)
+[![CI](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java/actions/workflows/ci.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java/actions/workflows/ci.yml)
+[![Release](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java/actions/workflows/release.yml/badge.svg)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java/actions/workflows/release.yml)
 
 ## Overview
 
@@ -43,7 +43,7 @@ It supports three swappable storage backends via the `IRepository<T>` pattern an
 
 ## Releases
 
-- [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java/releases/latest)
+- [![GitHub release badge](https://badgen.net/github/release/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java)](https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java/releases/latest)
 
 ## Test Coverage
 
@@ -144,7 +144,7 @@ docker compose version
 ### Step 1 — Clone the Repository
 ```bash
 # Clone
-git clone https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmeteren-yuksel-java.git
+git clone https://github.com/yarennisaalkan/cen206-2025-2026-07-ahmet-eren-yuksel-java.git
 cd cen206-hw-yaren-nisa-alkan-java
 ```
 
